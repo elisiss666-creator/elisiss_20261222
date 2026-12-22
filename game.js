@@ -81,9 +81,9 @@ document.addEventListener('click',e=>{
 function win(cue='pass'){fx(cue);for(let i=0;i<24;i++){let e=document.createElement('b');e.className='spark';e.style.cssText='left:'+Math.random()*98+'%;top:-8%;color:'+['gold','#ff825d','#62fff2'][i%3]+';animation-delay:'+Math.random()*.5+'s';e.textContent='★';view.append(e);setTimeout(()=>e.remove(),2400)}}
 async function full(){let d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else await (d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch{toast('請從 Safari 分享選單加入主畫面，再從主畫面開啟')}}
 function tools(){return btn(melody?'♬ 音樂':'音樂關','musicSwitch(this)')+btn(sound?'♫ 音效':'靜音','toggleSound(this)')+btn('⛶ 全螢幕','full()')}
-function intro(n=1){page=n;player=null;s=null;closePop();let u='<div class="row tools">'+tools()+(n===1?btn('🏆 全校前20名','board()')+btn('繼續冒險','login()'):'')+'</div>'
+function intro(n=1){if(s&&key==='island.guest.v1'&&location.search==='?guest=1')history.replaceState(null,'',location.pathname);page=n;player=null;s=null;closePop();let u='<div class="row tools">'+tools()+(n===1?btn('🏆 全校前20名','board()')+btn('繼續冒險','login()'):'')+'</div>'
 show(n,u+(n===1?hot(34,80,30,17,'intro(17)','開始冒險','pulse'):n===17?hot(54,64,39,21,'intro(18)','打開地圖','pulse'):hot(30,81,40,18,'login()','接下任務','pulse')))}
-function login(){show(13,shade+card('<small>生命奇蹟島　◆　校內挑戰</small><h1>守護員報到</h1><form onsubmit="join(event)"><label>班級　<input required maxlength="10" placeholder="例如 601" id="cls"></label><br><label>姓名　<input required maxlength="16" placeholder="請輸入完整姓名" id="who"></label><p>請用自己的姓名。前 20 名會向報到的同學顯示班級、姓名與成績。</p>'+row('<button type="button" onclick="intro()">返回</button><button class="go">報到或續玩 ▶</button>')+'</form><small id="network">校內挑戰會同步收藏和答題紀錄。</small>'))}
+function login(){show(13,shade+card('<small>生命奇蹟島　◆　校內挑戰</small><h1>守護員報到</h1><form onsubmit="join(event)"><label>班級　<input required maxlength="10" placeholder="例如 601" id="cls"></label><br><label>姓名　<input required maxlength="16" placeholder="請輸入完整姓名" id="who"></label><p>請用自己的姓名。前 20 名會向報到的同學顯示班級、姓名與成績。</p>'+row('<button type="button" onclick="intro()">返回</button><button type="button" onclick="guestPlay()">訪客試玩</button><button class="go">報到或續玩 ▶</button>')+'</form><small id="network">校內挑戰會同步收藏和答題紀錄。</small>'))}
 function shuffle(arr){let a=arr.slice();for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // Keep history in the student's existing local save. Only shown questions count as seen.
 function historyFor(old,tasks=bank.tasks.slice(0,10)){
@@ -149,7 +149,7 @@ function briefing(replay=false){
  show(51,shade+actor(2)+card(content+go('學習操作 ▶',"phase('guide')"),'left:61%;width:70%;top:50%;max-height:94%'))
 }
 async function join(e){e.preventDefault();let c=$('#cls').value.trim(),n=$('#who').value.trim();if(!c||!n)return toast('班級與姓名都要填寫');player=null
- const submit=e.target.querySelector('.go')
+ if(c==='訪客'&&n==='體驗者')return guestPlay();const submit=e.target.querySelector('.go')
  if(submit.disabled)return
  submit.disabled=true
  const localKey='island.local.'+JSON.stringify([c,n])
@@ -295,3 +295,13 @@ view.onpointercancel=()=>{if(held)save();held=false;drag=-1}
 view.onpointerup=e=>{if(held)save();held=false;if(drag!==-1){let t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tray');if(t&&(!document.elementFromPoint(e.clientX,e.clientY).closest('.drag')||+document.elementFromPoint(e.clientX,e.clientY).closest('.drag').dataset.k!==drag)){s.work.active=drag;place(+t.dataset.tray)}else{let el=$('[data-k="'+drag+'"]');if(el)el.style.opacity=1}drag=-1}}
 intro()
 
+
+function guestPlay(){
+ player=null;key='island.guest.v1';s=null;trial=[];closePop()
+ let old
+ try{old=JSON.parse(localStorage.getItem(key))}catch{}
+ if(old?.name==='訪客 體驗者'&&old.deck?.length===25){s=old;upgradeSave();render()}
+ else fresh('訪客 體驗者')
+ toast('訪客試玩・進度只存本機，不列入排名')
+}
+if(new URLSearchParams(location.search).get('guest')==='1')guestPlay()
