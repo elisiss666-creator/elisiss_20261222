@@ -87,6 +87,11 @@ const reasons=[
 '飼料、地點和照顧方式都不一樣，不能只靠牛奶產量判斷原因。要知道哪一隻是複製牛，要查出生紀錄。',
 '每天記下吃多少、動了多久還不夠。動物不舒服時，誰要叫停？誰確認能繼續？失敗的情況也要記，才知道動物遇到什麼困難。',
 '哪天出生、跟誰合作、花了多少錢，都能查紀錄。哪件事更值得先做，大家可能有不同想法，要說出理由再討論。']
+function reviewLine(o,j,good,old){
+ const a=old?.includes(o.id),b=good.includes(o.id)
+ const text=b?(a?'選對了':old?'漏選了':'正確答案'):a?'選錯了':old?'未勾選':'其他選項'
+ return '<p class="'+(b?'yes':a?'no':'neutral')+'"><b>'+String.fromCharCode(65+j)+'　'+text+'</b>　'+escapeText(o.text)+'</p>'
+}
 function review(i=0,retry=false){
  const wrong=s.deck.map((z,k)=>({...z,k})).filter(z=>z.first===false&&z.k<s.i)
  if(!wrong.length)return pop('<h2>錯題回顧</h2>目前已完成的關卡都在第一次答對！<p></p>'+go('返回','closePop()'))
@@ -95,8 +100,7 @@ function review(i=0,retry=false){
  const opts=z.opt.map((o,j)=>{
  const a=old.includes(o.id),b=good.includes(o.id)
  if(retry)return btn((picked.has(o.id)?'✓ ':'')+escapeText(o.text),'redoPick('+j+')','choice '+(picked.has(o.id)?'on':''))
- const label=String.fromCharCode(65+j)
- return '<p class="'+(b?'yes':a?'no':'neutral')+'"><b>'+label+'　'+(b?(a?'選對了':z.answers?'漏選了':'正確答案'):a?'選錯了':z.answers?'未勾選':'其他選項')+'</b>　'+escapeText(o.text)+'</p>'
+ return reviewLine(o,j,good,z.answers)
  }).join('')
  pop('<section class="revision"><h2>第 '+(z.k+1)+' 關　◆　'+(retry?'再練一次，選 '+good.length+' 項':'錯題回顧 '+(i+1)+' / '+wrong.length)+'</h2><div class="reading"><strong>'+escapeText(q.prompt)+'</strong>'+opts+(retry?'':'<blockquote>想一想<br>'+reasons[+q.id.slice(1)-1]+'</blockquote>')+'</div>'+row(retry?go('檢查答案','redoCheck()')+btn('看詳解','review('+i+')')+btn('返回','closePop()'):(i?btn('上一題','review('+(i-1)+')'):'')+go('再練一次','review('+i+',true)')+(i+1<wrong.length?btn('下一題','review('+(i+1)+')'):'')+btn('返回','closePop()'))+'<small id="practice">練習不扣心，也不改變分數。</small></section>')
  }

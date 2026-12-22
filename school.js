@@ -17,13 +17,13 @@ async function submitSchool(){
  if(!player||s.i!==25)return
  let state=s
  try{
- await requestSchool('finish',{seconds:s.seconds,title:titleWild().split('守護者')[0],hint:s.hint,deck:s.deck.map(z=>({id:z.id,answers:z.answers}))})
+ await requestSchool('finish',{seconds:s.seconds,title:titleWild().split('守護者')[0],hint:s.hint,deck:s.deck.map(z=>({id:z.id,answers:z.answers,assisted:z.misses>=3}))})
  if(state===s){s.sent=true;save();toast('已送出，榜單保留最佳成績')}
  }catch{if(state===s)toast('送出失敗，請檢查連線後重試')}
 }
 function certificate(){fx('magic');
  const title=titleWild().split('（')[0]
- pop('<div class="parchment" style="background-image:'+bg(60)+'"><small>生命奇蹟島　✦　神祕動物救援計畫</small><strong>島嶼守護榮譽證書</strong><b style="font-size:'+(s.name.length>16?1.9:3)+'cqw">'+escapeText(s.name)+'</b><div>榮獲　'+title+'</div><span>完成全部 25 關　◆　首次作答 '+s.score+' 分</span><span>你'+(s.wildVote?'為研究中的動物爭取妥善照顧':'為動物修復了通往草地的路')+'，陪小豆平安回家。</span><small>'+s.date+'　✦　'+(player?'校內挑戰':'自由練習')+'</small></div>'+go('截圖後返回','closePop()'))
+ pop('<div class="parchment" style="background-image:'+bg(60)+'"><small>生命奇蹟島　✦　神祕動物救援計畫</small><strong>島嶼守護榮譽證書</strong><b style="font-size:'+(s.name.length>16?1.9:3)+'cqw">'+escapeText(s.name)+'</b><div>榮獲　'+title+'</div><span>完成全部 25 關　◆　通關得分 '+s.score+' 分</span><span>你'+(s.wildVote?'為研究中的動物爭取妥善照顧':'為動物修復了通往草地的路')+'，陪小豆平安回家。</span><small>'+s.date+'　✦　'+(player?'校內挑戰':'自由練習')+'</small></div>'+go('截圖後返回','closePop()'))
 }
 function wildEnd(){
  awards()
