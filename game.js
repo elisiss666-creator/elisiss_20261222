@@ -164,7 +164,7 @@ async function join(e){e.preventDefault();let c=$('#cls').value.trim(),n=$('#who
   toast('雲端尚未連線，本局為本機練習，不列入排名。')
  }
  let old;try{old=JSON.parse(localStorage.getItem(key))}catch{}if(old&&old.name===c+' '+n&&(!player||!old.session||old.session===player.session)){s=old;s.collection=[...new Set([...s.collection,...(player?.items||[])])];s.session=player?.session;upgradeSave();trial=[];render();toast('歡迎回來！已接續上次進度')}else fresh(c+' '+n,player?.items||[])
- if(!player)pop('<h2>目前是本機練習</h2><p>雲端服務尚未連線。這次的進度和收藏會留在這台裝置，成績不會送到全校排行榜。</p>'+go('繼續練習','closePop()')+btn('返回首頁','intro()'))}
+ if(!player&&!dlg.open)pop('<h2>目前是本機練習</h2><p>雲端服務尚未連線。這次的進度和收藏會留在這台裝置，成績不會送到全校排行榜。</p>'+go('繼續練習','closePop()')+btn('返回首頁','intro()'))}
 window.addEventListener('pagehide',()=>{if(held)save()})
 function save(){if(!s)return;try{localStorage.setItem(key,JSON.stringify(s));syncPocket();return true}catch{toast('瀏覽器無法儲存，請勿關閉本頁');return false}}
 addEventListener('pagehide',save)
