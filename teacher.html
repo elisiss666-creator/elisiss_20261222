@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>生命奇蹟島 • 教師觀察室</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1150px;padding:3vw;background:#f2f7f4;color:#143e40;font:17px/1.65 system-ui}header{background:linear-gradient(120deg,#07485a,#018371);padding:1.4em;color:white;border-radius:22px;border-bottom:6px solid #ebb553}h1,h2{margin:.25em 0}button,input,select{font:inherit;border:none;border-radius:10px;padding:.42em .8em;margin:.22em}button{background:#ffda7b;color:#423517;font-weight:700;cursor:pointer}table{border-collapse:collapse;width:100%;background:white}th,td{padding:.56em;text-align:left;border-bottom:1px solid #daebe1}th{background:#046360;color:white;position:sticky;top:0}tr:nth-child(even){background:#edfaf8}section{overflow:auto;max-height:55vh;border-radius:15px}summary{cursor:pointer}#summary{display:flex;gap:1em;flex-wrap:wrap;margin:1em 0}b{background:white;border-radius:14px;padding:1em;flex:1;color:#086c64}td:first-child{min-width:7em}#notice{color:#ffe5a9}small{display:block}</style>
+<header>生命奇蹟島　／　教師專用<h1>班級學習觀察室</h1><form><input type=password required placeholder="教師密碼"><button>查看或更新統計</button><select><option value="">全部班級</option></select><span id="notice"></span></form></header>
+<main hidden><div id="summary"></div><h2>優先講解哪些題目？</h2>每位學生每題只計最近一次挑戰該題時的第一次答案。訂正不會蓋掉錯題。點題目看選項和說明。<section id="questions"></section><h2>學生進度</h2>顯示最後同步的裝置進度和歷來最佳通關分數。點錯題編號可查看該題。<section id="students"></section></main>
+<script src="cloud.js"></script><script src="bank.js"></script><script>
+const $=x=>document.querySelector(x),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let rows=[]
+const table=(h,body)=>'<table><thead><tr>'+h.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'
+function draw(){
+ let data=rows.filter(r=>!$('select').value||$('select').value===r.c),done=data.filter(r=>r.best!=null)
+ let stats=bank.questions.map(q=>{
+ let a=data.map(r=>r.records[q.id]).filter(Boolean)
+ let wrong=a.filter(v=>!v.ok).length
+ return {q,a,wrong}
+ }).sort((x,y)=>y.wrong-x.wrong)
+ let total=stats.reduce((n,x)=>n+x.a.length,0),bad=stats.reduce((n,x)=>n+x.wrong,0)
+ $('#summary').innerHTML=['名冊 '+data.length+' 人','曾通關 '+done.length+' 人','最佳分平均 '+(done.length?(done.reduce((n,x)=>n+x.best,0)/done.length).toFixed(1):'—'),'首次答對率 '+(total?Math.round(100*(1-bad/total))+'%':'—')].map(x=>'<b>'+x+'</b>').join('')
+ $('#questions').innerHTML=table(['題庫編號','題目及選項勾選人數','作答','答錯','答對率'],stats.map(({q,a,wrong})=>'<tr id="'+q.id+'"><td>'+q.id+'</td><td><details><summary>'+esc(q.prompt)+'</summary>'+q.options.map(o=>'<div>'+(q.correctOptionIds.includes(o.id)?'✓ ':'')+esc(o.text)+'　'+a.filter(x=>x.ids.includes(o.id)).length+' 人</div>').join('')+'<p>'+esc(q.explanation)+'</p></details></td><td>'+a.length+'</td><td>'+wrong+'</td><td>'+(a.length?Math.round(100*(1-wrong/a.length))+'%':'—')+'</td></tr>').join(''))
+ $('#students').innerHTML=table(['班級 / 座號','姓名','進度','最佳分','錯題'],data.map(r=>'<tr><td>'+esc(r.c)+' / '+esc(r.seat)+'</td><td>'+esc(r.n)+'</td><td>'+(r.progress??'未開始')+'</td><td>'+(r.best??'—')+'</td><td>'+Object.entries(r.records).filter(([id,x])=>!x.ok).map(([id])=>'<button onclick="findQ(this.textContent)">'+id+'</button>').join('')+'</td></tr>').join(''))
+}
+function findQ(id){let e=document.getElementById(id);e.querySelector('details').open=true;e.scrollIntoView({block:'center'})}
+$('select').onchange=draw
+$('form').onsubmit=async e=>{
+ e.preventDefault();$('main').hidden=true
+ try{rows=await islandCall('stats',{pin:$('input').value.trim()});let c=$('select').value;$('select').innerHTML='<option value="">全部班級</option>'+[...new Set(rows.map(x=>x.c))].map(x=>'<option>'+esc(x)+'</option>').join('');$('select').value=c;draw();$('main').hidden=false;$('#notice').textContent='已更新 '+new Date().toLocaleTimeString()
+ }catch{$('#notice').textContent='請檢查密碼或教師服務'}}
+</script></html>
