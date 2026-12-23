@@ -51,7 +51,7 @@ function honor(list,p=0){
 function syncPocket(){
  if(!player||!s)return
  const u=player,game=s
- const data={items:s.collection.slice(),progress:s.i,attempts:s.deck.filter(z=>z.answers).map(z=>[z.id,z.answers,z.answeredAt||0])}
+ const data={items:s.collection.slice(),progress:s.i,attempts:s.deck.filter(z=>z.answers).map(z=>[z.id,z.answers,z.answeredAt||0,z.tries||null,!!z.corrected])}
  const stamp=JSON.stringify(data)
  if(stamp===u.last)return
  u.last=stamp

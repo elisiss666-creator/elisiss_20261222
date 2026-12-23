@@ -270,6 +270,7 @@ if(!ok&&!test){
  z.misses=(z.misses||0)+1
  if(z.misses===3){z.lost=z.tries&&s.heart>0?1:0;s.heart-=z.lost;z.cost=Math.min(z.tries?3:5,s.score);s.score-=z.cost}
 }
+if(ok&&!test&&z.misses>=3)z.corrected=true;
 z.feedback=ok;z.read=Date.now()+(ok||z.misses>=3?2000:0);save();feedback(ok)}
 if(z.feedback!==undefined)feedback(z.feedback)}
 dlg.oncancel=e=>{if($('#timer'))e.preventDefault()}
