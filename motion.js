@@ -12,8 +12,8 @@ function musicSwitch(el){
 }
 function mixMusic(){
  if(!audio)return
- if(!musicBus){musicBus=audio.createGain();musicBus.connect(audio.destination)}
- musicBus.gain.setTargetAtTime(!melody||document.hidden||!s?0:dlg.open||s.phase==='quiz'?.19:.52,audio.currentTime,.06)
+ if(!musicBus){musicBus=audio.createGain();musicBus.gain.value=0;musicBus.connect(audio.destination)}
+ musicBus.gain.setTargetAtTime(!melody||document.hidden||!s?0:dlg.open||s.phase==='quiz'?.61:.76,audio.currentTime,.12)
 }
 document.addEventListener('click',()=>{if(melody)enableSound();mixMusic()},{capture:true})
 document.addEventListener('visibilitychange',mixMusic)

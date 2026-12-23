@@ -12,16 +12,16 @@ function show(n,t){if(n===58)main.style.setProperty('--valley',bg(58));main.styl
 function pop(t){dlg.innerHTML=t;if(!dlg.open)dlg.showModal()}
 function closePop(){dlg.close()}
 function toast(t){$('.toast')?.remove();let e=document.createElement('div');e.className='toast';e.textContent=t;main.append(e);setTimeout(()=>e.remove(),1900)}
-function note(hz,len=.12,delay=0){if(!sound||!audio)return;let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay;o.frequency.value=hz;o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.09,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.start(t);o.stop(t+len)}
+function note(hz,len=.12,delay=0){if(!sound||!audio)return;let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay;o.frequency.value=hz;o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.052,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.start(t);o.stop(t+len)}
 // Effects are bundled locally. The first gesture enables Web Audio on touch devices.
 const sounds={
- tap:['decision1',.18,.21],back:['cancel2',.28,.35],menu:['menu1',.3,.52],
- correct:['correct1',.58],wrong:['incorrect2',.58,.78],pass:['levelup1',.39],
- finale:['trumpet1',.54],award:['item-get1',.54,2.1],magic:['kira1',.47],
- friend:['cute-pose1',.42],hint:['cute-motion1',.42],walk:['cute-walk1',.34,.72],
- miss:['cute-sad1',.35],jump:['jump-anime1',.31],tick:['switch1',.105,.16],
- water:['water-drop1',.6],boat:['bath-thapon1',.7,.44],grass:['walk-tussock1',.5,.63],
- camera:['camera-shutter1',.8],motor:['giant-motor1',.27,.48]
+ tap:['decision1',0.0479,.21],back:['cancel2',0.2637,.35],menu:['menu1',0.1967,.52],
+ correct:['correct1',0.1485],wrong:['incorrect2',0.466,.78],pass:['levelup1',0.1361],
+ finale:['trumpet1',0.1463],award:['item-get1',0.2054,2.1],magic:['kira1',0.1588],
+ friend:['cute-pose1',0.2789],hint:['cute-motion1',0.1492],walk:['cute-walk1',0.091,.72],
+ miss:['cute-sad1',0.2959],jump:['jump-anime1',0.0975],tick:['switch1',0.0644,.16],
+ water:['water-drop1',0.3037],boat:['bath-thapon1',0.2712,.44],grass:['walk-tussock1',0.2589,.63],
+ camera:['camera-shutter1',0.3467],motor:['giant-motor1',0.1244,.48]
 }
 const loaded=new Map(),active=new Map()
 let soundSerial=0,clickSerial=0
