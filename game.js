@@ -12,7 +12,35 @@ function show(n,t){if(n===58)main.style.setProperty('--valley',bg(58));main.styl
 function pop(t){dlg.innerHTML=t;if(!dlg.open)dlg.showModal()}
 function closePop(){dlg.close()}
 function toast(t){$('.toast')?.remove();let e=document.createElement('div');e.className='toast';e.textContent=t;main.append(e);setTimeout(()=>e.remove(),1900)}
-function note(hz,len=.12,delay=0){if(!sound||!audio)return;let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay;o.frequency.value=hz;o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.052,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.start(t);o.stop(t+len)}
+const levels={music:100,effects:100}
+for(const k in levels)try{
+ const v=localStorage.getItem('island.volume.'+k)
+ if(v!==null&&Number.isFinite(+v))levels[k]=Math.min(100,Math.max(0,+v))
+}catch{}
+let effectsBus
+function soundOutput(){
+ if(!effectsBus){effectsBus=audio.createGain();effectsBus.gain.value=levels.effects/100;effectsBus.connect(audio.destination)}
+ return effectsBus
+}
+function adjustLevel(el){
+ const k=el.name,v=el.valueAsNumber
+ levels[k]=v
+ el.nextElementSibling.value=v+'%'
+ try{localStorage.setItem('island.volume.'+k,v)}catch{}
+ enableSound()
+ const music=k==='music'
+ if(v>0&&!(music?melody:sound)){
+  const button=document.querySelector(music?'[onclick="musicSwitch(this)"]':'[onclick="toggleSound(this)"]')||document.createElement('button')
+  if(music)musicSwitch(button);else toggleSound(button)
+ }
+ if(music)mixMusic()
+ else if(audio)soundOutput().gain.setTargetAtTime(v/100,audio.currentTime,.015)
+}
+function volumePanel(){
+ return '<div style="background:#fffdf6;border:2px solid #edc77b;border-radius:1em;padding:.3em .7em;margin:.45em auto">'+
+ ['music','effects'].map((k,i)=>'<label style="display:grid;grid-template-columns:6em 1fr 3.4em;align-items:center;min-height:44px"><span>'+(i?'遊戲音效':'背景音樂')+'</span><input type="range" min="0" max="100" name="'+k+'" value="'+levels[k]+'" style="width:100%;padding:0;margin:0;height:40px;accent-color:'+(i?'#db7d13':'#008e83')+'" oninput="adjustLevel(this)" '+(i?'onchange="fx(&quot;tap&quot;)"':'')+'><output>'+levels[k]+'%</output></label>').join('')+'</div>'
+}
+function note(hz,len=.12,delay=0){if(!sound||!audio)return;let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay;o.frequency.value=hz;o.connect(v);v.connect(soundOutput());v.gain.setValueAtTime(.052,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.start(t);o.stop(t+len)}
 // Effects are bundled locally. The first gesture enables Web Audio on touch devices.
 const sounds={
  tap:['decision1',0.0479,.21],back:['cancel2',0.2637,.35],menu:['menu1',0.1967,.52],
@@ -62,7 +90,7 @@ async function fx(id,rate=1){
  vol.gain.setValueAtTime(gain,now)
  vol.gain.setValueAtTime(gain,now+length*.73)
  vol.gain.linearRampToValueAtTime(0,now+length)
- src.connect(vol);vol.connect(audio.destination)
+ src.connect(vol);vol.connect(soundOutput())
  active.set(group,src)
  src.onended=()=>{if(active.get(group)===src)active.delete(group);vol.disconnect()}
  src.start(now);src.stop(now+length)
@@ -170,7 +198,7 @@ function save(){if(!s)return;try{localStorage.setItem(key,JSON.stringify(s));syn
 addEventListener('pagehide',save)
 function phase(p){if(p==='quiz'&&!s.started)s.started=Date.now();if(p==='quiz'&&s.phase==='map')fx('walk');if(p==='home')fx('grass');if(['valley','radio','letter','arcade'].includes(p))fx('menu');s.phase=p;closePop();render();if(s.newPets?.length)setTimeout(celebrate,380)}
 function nav(){return '<nav><span>🌱 '+escapeText(s.name.slice(0,10))+'　'+s.i+'/25　★ '+s.score+' 分　❤️ '+s.heart+'</span>'+row(btn('收藏 '+s.collection.length,'book()')+tools()+btn('Ⅱ 暫停','pause()'))+'</nav>'}
-function pause(){if(busy)return;pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p>'+(save()?'✓ 已自動存檔':'無法存檔')+'</p>'+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
+function pause(){if(busy)return;pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p>'+(save()?'✓ 已自動存檔':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
 function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection)')))}
 function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。讀完詳解至少兩秒，再進入任務。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。額外加玩花一心，限兩爪。收藏不影響成績。</p>'+go('知道了','closePop()'))}
 function collect(k){
@@ -224,7 +252,15 @@ function errorSheet(){
 }
 function feedback(ok){pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small><p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
 let notice
-window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&z.misses>=3)z.sel=[];phase(ok?(test?'map':'task'):test?'trial':'quiz')}}
+window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&!test){
+ if(z.misses<3){
+  z.originalOrder??=options.map(o=>o.id)
+  let next=shuffle(options)
+  if(next.every((o,j)=>o.id===options[j].id))next.push(next.shift())
+  z.opt=next
+ }
+ z.sel=[]
+}phase(ok?(test?'map':'task'):test?'trial':'quiz')}}
 window.submitQ=()=>{if(dlg.open)return;if(q.id==='q39'&&z.sel.length!==3)return toast('請選出三項');if(q.id==='q38'&&z.sel.length!==2)return toast('這一題請選兩項');if(!z.sel.length)return toast('請先選答案');let ok=z.sel.length===q.correctOptionIds.length&&z.sel.every(id=>q.correctOptionIds.includes(id))
 if(!test&&z.first===undefined)z.tries=[]
 if(!test&&z.tries&&z.tries.length<3)z.tries.push(z.sel.slice())

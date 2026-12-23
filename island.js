@@ -96,15 +96,16 @@ function review(i=0,retry=false){
  const wrong=s.deck.map((z,k)=>({...z,k})).filter(z=>z.first===false&&z.k<s.i)
  if(!wrong.length)return pop('<h2>錯題回顧</h2>目前已完成的關卡都在第一次答對！<p></p>'+go('返回','closePop()'))
  const z=wrong[i],q=Q[z.id],good=q.correctOptionIds,old=z.answers||[],picked=new Set()
+ const original=z.originalOrder?z.originalOrder.map(id=>z.opt.find(o=>o.id===id)):z.opt
  function draw(){
- const opts=z.opt.map((o,j)=>{
+ const opts=original.map((o,j)=>{
  const a=old.includes(o.id),b=good.includes(o.id)
  if(retry)return btn((picked.has(o.id)?'✓ ':'')+escapeText(o.text),'redoPick('+j+')','choice '+(picked.has(o.id)?'on':''))
  return reviewLine(o,j,good,z.answers)
  }).join('')
  pop('<section class="revision"><h2>第 '+(z.k+1)+' 關　◆　'+(retry?'再練一次，選 '+good.length+' 項':'錯題回顧 '+(i+1)+' / '+wrong.length)+'</h2><div class="reading"><strong>'+escapeText(q.prompt)+'</strong>'+opts+(retry?'':'<blockquote>想一想<br>'+reasons[+q.id.slice(1)-1]+'</blockquote>')+'</div>'+row(retry?go('檢查答案','redoCheck()')+btn('看詳解','review('+i+')')+btn('返回','closePop()'):(i?btn('上一題','review('+(i-1)+')'):'')+go('再練一次','review('+i+',true)')+(i+1<wrong.length?btn('下一題','review('+(i+1)+')'):'')+btn('返回','closePop()'))+'<small id="practice">練習不扣心，也不改變分數。</small></section>')
  }
- window.redoPick=j=>{const id=z.opt[j].id;if(good.length===1)picked.clear();if(picked.has(id))picked.delete(id);else picked.add(id);draw()}
+ window.redoPick=j=>{const id=original[j].id;if(good.length===1)picked.clear();if(picked.has(id))picked.delete(id);else picked.add(id);draw()}
  window.redoCheck=()=>{let ok=good.length===picked.size&&good.every(id=>picked.has(id));fx(ok?'correct':'wrong');$('#practice').textContent=ok?'答對了！你已經抓到重點。':'再試一次，或點「看詳解」找線索。'}
  draw()
 }
