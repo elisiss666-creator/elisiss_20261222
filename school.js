@@ -17,7 +17,7 @@ async function submitSchool(){
  if(!player||s.i!==25)return
  let state=s
  try{
- await requestSchool('finish',{seconds:s.seconds,title:titleWild().split('守護者')[0],hint:s.hint,deck:s.deck.map(z=>({id:z.id,answers:z.answers,assisted:z.misses>=3}))})
+ await requestSchool('finish_v2',{seconds:s.seconds,title:titleWild().split('守護者')[0],hint:s.hint,deck:s.deck.map(z=>({id:z.id,answers:z.answers,tries:z.tries,assisted:z.misses>=3}))})
  if(state===s){s.sent=true;save();toast('已送出，榜單保留最佳成績')}
  }catch{if(state===s)toast('送出失敗，請檢查連線後重試')}
 }
@@ -32,7 +32,7 @@ function wildEnd(){
  if(player&&!s.sent)submitSchool()
 }
 function endMore(){
- pop('<h2>'+titleWild()+'</h2>首次作答 '+s.score+' 分<p>'+['資訊透明','健康把關','棲地保育','動物照護'].map((v,i)=>v+' '+s.stats[i]).join('　')+'</p>'+row(btn(melody?'♬ 音樂':'音樂關','musicSwitch(this)')+btn('回看觀察卡','photoAgain()')+btn('重新挑戰','restart()')+btn('稍後再玩','intro()')+go('返回','closePop()')))
+ pop('<h2>'+titleWild()+'</h2>通關得分 '+s.score+' 分<p>'+['資訊透明','健康把關','棲地保育','動物照護'].map((v,i)=>v+' '+s.stats[i]).join('　')+'</p>'+row(btn(melody?'♬ 音樂':'音樂關','musicSwitch(this)')+btn('回看觀察卡','photoAgain()')+btn('重新挑戰','restart()')+btn('稍後再玩','intro()')+go('返回','closePop()')))
 }
 function photoAgain(){pop(foxPhoto()+'草地上的小狐狸'+go('返回','closePop()'))}
 

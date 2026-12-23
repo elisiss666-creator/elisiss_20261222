@@ -123,7 +123,7 @@ function fresh(name,collection=[]){
  s={name,session:player?.session,collection,history,healthHistory,wildHistory,deck:deal(history).concat(deal(healthHistory,tasks.slice(10,17)),deal(wildHistory,tasks.slice(17))),i:0,score:0,heart:3,hint:1,streak:0,stats:[0,0,0,0],phase:page===18?'brief':'letter',ticket:0,work:{}}
  trial=[];render()
 }
-function upgradeSave(){for(const z of s.deck)if(['q19','q33'].includes(z.id))z.opt=z.opt.map(o=>Q[z.id].options.find(a=>a.id===o.id));
+function upgradeSave(){const cur=s.deck[s.i];if(s.phase==='quiz'&&cur?.first===false&&!cur.tries&&cur.misses<3&&cur.feedback!==true){cur.tries=Array(cur.misses).fill(cur.answers);s.heart=Math.min(3,s.heart+1)};for(const z of s.deck)if(['q19','q33'].includes(z.id))z.opt=z.opt.map(o=>Q[z.id].options.find(a=>a.id===o.id));
  if(s.deck.length===10){s.healthHistory=historyFor(null);s.deck.push(...deal(s.healthHistory,tasks.slice(10,17)))}
  if(s.deck.length===17){
   if(s.i>=13)s.stats[0]-=2
@@ -172,7 +172,7 @@ function phase(p){if(p==='quiz'&&!s.started)s.started=Date.now();if(p==='quiz'&&
 function nav(){return '<nav><span>🌱 '+escapeText(s.name.slice(0,10))+'　'+s.i+'/25　★ '+s.score+' 分　❤️ '+s.heart+'</span>'+row(btn('收藏 '+s.collection.length,'book()')+tools()+btn('Ⅱ 暫停','pause()'))+'</nav>'}
 function pause(){if(busy)return;pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p>'+(save()?'✓ 已自動存檔':'無法存檔')+'</p>'+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
 function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection)')))}
-function manual(){pop('<h1>守護員手冊</h1><p>首次答對 ＋4 分，答錯扣一心，最低為零。訂正不補分，也不再扣心。同一題連錯 3 次，奧利會標出答案，額外扣 5 分。每題只扣一次，最低 0 分。讀完詳解至少兩秒，再進入任務。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。額外加玩花一心，限兩爪。收藏不影響成績。</p>'+go('知道了','closePop()'))}
+function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。讀完詳解至少兩秒，再進入任務。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。額外加玩花一心，限兩爪。收藏不影響成績。</p>'+go('知道了','closePop()'))}
 function collect(k){
  if(s.collection.includes(k))return
  s.collection.push(k)
@@ -215,22 +215,26 @@ window.toggle=i=>{let id=options[i].id;if(!multi)z.sel=[id];else if(z.sel.includ
 window.helpMe=()=>{if(!s.hint||z.first!==undefined)return;fx('hint');s.hint=0;save();quiz(false);pop(face(0)+'<h2>奧利的線索</h2><p>'+escapeText(q.hint)+'</p>'+go('回去作答','closePop()'))}
 function errorSheet(){
  const guide=z.misses>=3
+ if(!guide)return '<h2>再想一想！</h2><p>'+escapeText(test?'看看包裝上哪些字能告訴你果汁是用什麼做的。':q.hint||'再讀一次題目，找出關鍵字。')+'</p>'+go('再試一次','afterRead()')+'<p id="timer"></p>'
  const rows=options.map((o,j)=>reviewLine(o,j,q.correctOptionIds,z.sel)).join('')
  const letters=options.map((o,j)=>q.correctOptionIds.includes(o.id)?'ABCDEＦG'[j]:'').filter(Boolean).join('、')
- const label=test?'試答練習，不扣分也不扣心':'第 '+(s.i+1)+' 題　◆　這題已答錯 '+(z.misses||1)+' 次　｜　剩餘愛心 '+s.heart
- const tip=test?'回去看看哪些資料能說明果汁是用什麼做的。':guide?'奧利提示　請選 '+letters+'　◆　'+(z.misses===3?'本題扣 '+z.cost+' 分，剩 '+s.score+' 分（最低 0 分）':'本題已提示，不再扣分'):'回去訂正時，記得取消選錯的答案，再補上漏選的答案。'
+ const label=test?'試答練習，不扣分也不扣心':'第 '+(s.i+1)+' 題　◆　一起訂正　｜　剩餘愛心 '+s.heart
+ const tip=test?'回去看看哪些資料能說明果汁是用什麼做的。':guide?'奧利提示　請選 '+letters+'　◆　'+(z.misses===3?'愛心 −'+(z.lost??0)+'，扣 '+z.cost+' 分，剩 '+s.score+' 分（最低 0 分）':'本題已提示，不再扣分'):'回去訂正時，記得取消選錯的答案，再補上漏選的答案。'
  return '<section class="revision mistakes"><h2>'+label+'</h2><div class="advice '+(guide?'guide':'')+'">'+tip+'</div><div class="reading"><strong>'+escapeText(q.prompt)+'</strong>'+rows+'<blockquote><b>想一想</b>　'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</blockquote></div>'+row(go('回去訂正','afterRead()'))+'<p role="alert" id="timer"></p></section>'
 }
-function feedback(ok){pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test?'練習不計分':z.first?'首次答對 ＋4 分':ok?'訂正成功，不補分':'本題 0 分・剩餘愛心 '+s.heart)+'</small><p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
+function feedback(ok){pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small><p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
 let notice
 window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&z.misses>=3)z.sel=[];phase(ok?(test?'map':'task'):test?'trial':'quiz')}}
 window.submitQ=()=>{if(dlg.open)return;if(q.id==='q39'&&z.sel.length!==3)return toast('請選出三項');if(q.id==='q38'&&z.sel.length!==2)return toast('這一題請選兩項');if(!z.sel.length)return toast('請先選答案');let ok=z.sel.length===q.correctOptionIds.length&&z.sel.every(id=>q.correctOptionIds.includes(id))
-if(!test&&z.first===undefined){z.answeredAt=Date.now();z.answers=z.sel.slice();z.first=ok;if(ok){s.score+=4;s.streak++;if(s.streak===10)collect(7)}else{s.heart=Math.max(0,s.heart-1);s.streak=0}}
+if(!test&&z.first===undefined)z.tries=[]
+if(!test&&z.tries&&z.tries.length<3)z.tries.push(z.sel.slice())
+if(!test&&ok&&z.first===false&&z.tries&&z.misses<3){z.earned=4-z.misses;s.score+=z.earned}
+if(!test&&z.first===undefined){z.answeredAt=Date.now();z.answers=z.sel.slice();z.first=ok;if(ok){s.score+=4;s.streak++;if(s.streak===10)collect(7)}else{s.streak=0}}
 if(!ok&&!test){
  z.misses=(z.misses||0)+1
- if(z.misses===3){z.cost=Math.min(5,s.score);s.score-=z.cost}
+ if(z.misses===3){z.lost=z.tries&&s.heart>0?1:0;s.heart-=z.lost;z.cost=Math.min(z.tries?3:5,s.score);s.score-=z.cost}
 }
-z.feedback=ok;z.read=Date.now()+2000;save();feedback(ok)}
+z.feedback=ok;z.read=Date.now()+(ok||z.misses>=3?2000:0);save();feedback(ok)}
 if(z.feedback!==undefined)feedback(z.feedback)}
 dlg.oncancel=e=>{if($('#timer'))e.preventDefault()}
 
