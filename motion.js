@@ -13,7 +13,7 @@ function musicSwitch(el){
 function mixMusic(){
  if(!audio)return
  if(!musicBus){musicBus=audio.createGain();musicBus.gain.value=0;musicBus.connect(audio.destination)}
- musicBus.gain.setTargetAtTime(!melody||document.hidden||!s?0:((dlg.open&&!dlg.querySelector('input[type=range]'))||s.phase==='quiz'?.61:.76)*levels.music/100,audio.currentTime,.12)
+ musicBus.gain.setTargetAtTime(!melody||document.hidden||!s?0:((dlg.open&&!dlg.querySelector('input[type=range]'))||['quiz','application'].includes(s.phase)?.61:.76)*levels.music/100,audio.currentTime,.12)
 }
 document.addEventListener('click',()=>{if(melody)enableSound();mixMusic()},{capture:true})
 document.addEventListener('visibilitychange',mixMusic)

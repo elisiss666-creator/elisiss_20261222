@@ -220,7 +220,7 @@ function phase(p){if(p==='quiz'&&!s.started)s.started=Date.now();if(p==='quiz'&&
 function nav(){return '<nav><span>🌱 '+escapeText(s.name.slice(0,10))+'　'+s.i+'/25　★ '+s.score+' 分　❤️ '+s.heart+'</span>'+row(btn('收藏 '+s.collection.length,'book()')+tools()+btn('Ⅱ 暫停','pause()'))+'</nav>'}
 function pause(){if(busy)return;const saved=save();pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p id="saveState">' + (player?player.status||'等待同步':saved?'✓ 進度只存本機':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
 function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection)')))}
-function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。讀完詳解至少兩秒，再進入任務。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。用完機台券後，可在顯示「用 1 心加玩」時花 1 顆愛心加玩，有兩次下爪機會。愛心用完仍可通關。</p>'+go('知道了','closePop()'))}
+function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。訂正後先完成應用題，再進入任務。應用題可重試，不扣分或愛心。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。用完機台券後，可在顯示「用 1 心加玩」時花 1 顆愛心加玩，有兩次下爪機會。愛心用完仍可通關。</p>'+go('知道了','closePop()'))}
 function collect(k){
  if(s.collection.includes(k))return
  s.collection.push(k)
@@ -240,12 +240,13 @@ if(p==='brief')return briefing()
 if(p==='guide')return show(19,shade+card(
  '<section class="story"><h1>守護員怎麼玩？</h1>'+
  '<div class="steps">點亮起的地點　→　答對題目　→　動手完成任務</div>'+
- '<p>每關要先答對，才能解鎖種植、救援等操作。遇到難題，可以看線索再試。</p>'+
+ '<p>每關要先答對，才能解鎖種植、救援等操作。遇到難題，可以看線索再試。完成訂正後，要答對應用題才能開啟任務。</p>'+
  '<p><strong>❤️ 愛心可以加玩夾娃娃機</strong><br>每次挑戰有 3 顆愛心。用完機台券後，畫面出現「用 1 心加玩」時，就能花 1 顆愛心多玩一次。</p>'+
  '<p>愛心用完，仍可繼續答題、完成任務並通關。有機台券也可以照常玩。</p></section>'+
  go('試答看看', "phase('trial')"), 'width:72%;max-height:92%;overflow:auto'))
 if(p==='trial')return quiz(true)
 if(p==='quiz')return quiz(false)
+if(p==='application')return application()
 if(p==='task')return mission()
 if(p==='arcade')return arcade()
 if(p==='end')return end()
@@ -276,7 +277,7 @@ function errorSheet(){
  const tip='正確答案　'+answers+'<br>回去訂正時，請依照選項內容重新選擇。<br>'+(z.misses===3?'愛心 −'+(z.lost??0)+'，扣 '+z.cost+' 分，剩 '+s.score+' 分（最低 0 分）':'本題已提示，不再扣分')
  return '<section class="revision mistakes"><h2>'+label+'</h2><div class="advice '+(guide?'guide':'')+'">'+tip+'</div><div class="reading"><strong>'+escapeText(q.prompt)+'</strong>'+rows+'<blockquote><b>想一想</b>　'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</blockquote></div>'+row(go('回去訂正','afterRead()'))+'<p role="alert" id="timer"></p></section>'
 }
-function feedback(ok){pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small><p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
+function feedback(ok){const needsApplication=!test&&z.corrected&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>讀完詳解後，答對應用題就能解鎖任務。</p>':'')+'<p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
 let notice
 window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&!test){
  z.originalOrder??=options.map(o=>o.id)
@@ -293,7 +294,10 @@ window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent=
  if(next.every((o,j)=>o.id===options[j].id))next.push(next.shift())
  z.opt=next
  z.sel=[]
-}phase(ok?(test?'map':'task'):test?'trial':'quiz')}}
+}
+ if(ok&&needsApplication)return openApplication()
+ phase(ok?(test?'map':'task'):test?'trial':'quiz')
+ }}
 window.submitQ=()=>{if(dlg.open)return;if(q.id==='q39'&&z.sel.length!==3)return toast('請選出三項');if(q.id==='q38'&&z.sel.length!==2)return toast('這一題請選兩項');if(!z.sel.length)return toast('請先選答案');let ok=z.sel.length===q.correctOptionIds.length&&z.sel.every(id=>q.correctOptionIds.includes(id))
 if(!test&&z.first===undefined)z.tries=[]
 if(!test&&z.tries&&z.tries.length<3)z.tries.push(z.sel.slice())
