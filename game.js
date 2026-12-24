@@ -111,7 +111,7 @@ async function full(){let d=document.documentElement;try{if(document.fullscreenE
 function tools(){return btn(melody?'♬ 音樂':'音樂關','musicSwitch(this)')+btn(sound?'♫ 音效':'靜音','toggleSound(this)')+btn('⛶ 全螢幕','full()')}
 function intro(n=1){if(s&&key==='island.guest.v1'&&location.search==='?guest=1')history.replaceState(null,'',location.pathname);page=n;player=null;s=null;closePop();let u='<div class="row tools">'+tools()+(n===1?btn('🏆 全校前20名','board()')+btn('繼續冒險','login()'):'')+'</div>'
 show(n,u+(n===1?hot(34,80,30,17,'intro(17)','開始冒險','pulse'):n===17?hot(54,64,39,21,'intro(18)','打開地圖','pulse'):hot(30,81,40,18,'login()','接下任務','pulse')))}
-function login(){show(13,shade+card('<small>生命奇蹟島　◆　校內挑戰</small><h1>守護員報到</h1><form onsubmit="join(event)"><label>班級　<input required maxlength="10" placeholder="例如 601" id="cls"></label><br><label>姓名　<input required maxlength="16" placeholder="請輸入完整姓名" id="who"></label><p>請用自己的姓名。前 20 名會向報到的同學顯示班級、姓名與成績。</p>'+row('<button type="button" onclick="intro()">返回</button><button type="button" onclick="guestPlay()">訪客試玩</button><button class="go">報到或續玩 ▶</button>')+'</form><small id="network">校內挑戰會同步收藏和答題紀錄。</small>'))}
+function login(){show(13,shade+card('<small>生命奇蹟島　◆　校內挑戰</small><h1>守護員報到</h1><form onsubmit="join(event)"><label>班級　<input required maxlength="10" placeholder="例如 601" id="cls"></label><br><label>姓名　<input required maxlength="16" placeholder="請輸入完整姓名" id="who"></label><p>請用自己的姓名。前 20 名會向報到的同學顯示班級、姓名與成績。</p>'+row('<button type="button" onclick="intro()">返回</button><button type="button" onclick="guestPlay()">訪客試玩</button><button class="go">報到或續玩 ▶</button>')+'</form><small id="network">換裝置前，請按暫停，等畫面顯示已同步至雲端。</small>'))}
 function shuffle(arr){let a=arr.slice();for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // Keep history in the student's existing local save. Only shown questions count as seen.
 function historyFor(old,tasks=bank.tasks.slice(0,10)){
@@ -184,21 +184,41 @@ async function join(e){e.preventDefault();let c=$('#cls').value.trim(),n=$('#who
  try{
   const v=await requestSchool('login',{c,n})
   if(!submit.isConnected)return
-  key='island.cloud.'+v.id;player={c,n,session:v.session,items:v.items}
+  key='island.cloud.'+v.id;player={c,n,session:v.session,items:v.items,revision:v.revision}
+  if(v.checkpoint){
+   try{
+    const remote=unpack(v,c+' '+n)
+    player.remote=remote
+    player.last=pack(remote)
+    player.status='✓ 已同步至雲端，可以換裝置'
+   }catch{player=null;submit.disabled=false;$('#network').textContent='雲端存檔無法讀取，請聯絡老師。';return}
+  }
  }catch(err){
   if(!submit.isConnected)return
   if(err.message==='查無學生'){submit.disabled=false;$('#network').textContent='請確認班級和姓名是否與學校名冊一致。';return}
   key=localKey
   toast('雲端尚未連線，本局為本機練習，不列入排名。')
  }
- let old;try{old=JSON.parse(localStorage.getItem(key))}catch{}if(old&&old.name===c+' '+n&&(!player||!old.session||old.session===player.session)){s=old;s.collection=[...new Set([...s.collection,...(player?.items||[])])];s.session=player?.session;upgradeSave();trial=[];render();toast('歡迎回來！已接續上次進度')}else fresh(c+' '+n,player?.items||[])
+ let old;try{old=JSON.parse(localStorage.getItem(key))}catch{}
+ if(player?.remote){
+  if(old?.revision!==player.revision||old?.session!==player.session)old=player.remote
+  delete player.remote
+ }
+ if(old&&old.name===c+' '+n&&(!player||!old.session||old.session===player.session)){s=old;s.collection=[...new Set([...s.collection,...(player?.items||[])])];s.session=player?.session;upgradeSave();trial=[];render();toast('歡迎回來！已接續上次進度')}else fresh(c+' '+n,player?.items||[])
  if(!player&&!dlg.open)pop('<h2>目前是本機練習</h2><p>雲端服務尚未連線。這次的進度和收藏會留在這台裝置，成績不會送到全校排行榜。</p>'+go('繼續練習','closePop()')+btn('返回首頁','intro()'))}
 window.addEventListener('pagehide',()=>{if(held)save()})
-function save(){if(!s)return;try{localStorage.setItem(key,JSON.stringify(s));syncPocket();return true}catch{toast('瀏覽器無法儲存，請勿關閉本頁');return false}}
+function save(){
+ if(!s)return
+ if(player&&Number.isInteger(player.revision))s.revision=player.revision
+ let ok=true
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{ok=false;toast('本機無法儲存，請確認雲端同步狀態')}
+ syncPocket()
+ return ok
+}
 addEventListener('pagehide',save)
 function phase(p){if(p==='quiz'&&!s.started)s.started=Date.now();if(p==='quiz'&&s.phase==='map')fx('walk');if(p==='home')fx('grass');if(['valley','radio','letter','arcade'].includes(p))fx('menu');s.phase=p;closePop();render();if(s.newPets?.length)setTimeout(celebrate,380)}
 function nav(){return '<nav><span>🌱 '+escapeText(s.name.slice(0,10))+'　'+s.i+'/25　★ '+s.score+' 分　❤️ '+s.heart+'</span>'+row(btn('收藏 '+s.collection.length,'book()')+tools()+btn('Ⅱ 暫停','pause()'))+'</nav>'}
-function pause(){if(busy)return;pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p>'+(save()?'✓ 已自動存檔':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
+function pause(){if(busy)return;const saved=save();pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p id="saveState">' + (player?player.status||'等待同步':saved?'✓ 進度只存本機':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
 function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection)')))}
 function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。讀完詳解至少兩秒，再進入任務。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。額外加玩花一心，限兩爪。收藏不影響成績。</p>'+go('知道了','closePop()'))}
 function collect(k){

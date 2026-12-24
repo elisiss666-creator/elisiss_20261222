@@ -48,19 +48,79 @@ function honor(list,p=0){
  window.flipRank=k=>honor(list,k)
  pop('<section class="honor" style="background-image:'+bg(63)+'"><div class="rankBox"><h2>生命奇蹟島　◆　全校前 20 名</h2><div class="rankBody"><table class="ranking"><thead><tr><th>名次</th><th>班級</th><th>姓名</th><th>分數</th><th>通關時間</th><th>成就</th></tr></thead><tbody>'+list.slice(p*10,p*10+10).map((v,j)=>'<tr><td>'+(p===0&&j<3?'<b class="medal m'+j+'">'+(j+1)+'</b>':p*10+j+1)+'</td><td>'+escapeText(v.c)+'</td><td>'+escapeText(v.n)+'</td><td>'+v.score+'</td><td>'+(v.seconds?Math.floor(v.seconds/60)+'分'+String(v.seconds%60).padStart(2,'0')+'秒':'—')+'</td><td>'+escapeText(v.title)+'守護者</td></tr>').join('')+'</tbody></table>'+(list.length?'':'等待第一位守護員通關！')+'</div><small>每人取最佳成績。同分依序比未求救、高難度題答對數、通關較快，最後才抽籤。</small>'+row((list.length>10?btn(p?'前 10 名':'第 11～20 名','flipRank('+(1-p)+')'):'')+go('返回','closePop()'))+'</div></section>')
 }
+function cloudStatus(u,text){
+ u.status=text
+ if(player===u&&$('#saveState'))$('#saveState').textContent=text
+}
+function pack(game){
+ const {session,name,revision,...copy}=game
+ copy.deck=game.deck.map(z=>({...z,opt:z.opt.map(o=>o.id)}))
+ return JSON.stringify(copy)
+}
+function unpack(v,name){
+ const g=v.checkpoint
+ if(!g)return null
+ function validate(value){
+  if(typeof value==='string'&&/[<>"'&]/.test(value.replaceAll('<br>','')))throw Error()
+  if(value&&typeof value==='object')for(const entry of Object.values(value))validate(entry)
+ }
+ validate(g)
+ if(!g.collection.every(i=>Number.isInteger(i)&&i>=0&&i<22)||!g.stats.every(Number.isFinite))throw Error()
+ if(!Number.isInteger(g.i)||g.i<0||g.i>25||g.deck.length!==25||!Array.isArray(g.stats)||!Array.isArray(g.collection))throw Error()
+ for(const z of g.deck){
+  const q=Q[z.id]
+  if(!q||!Array.isArray(z.sel)||z.opt.length!==q.options.length||new Set(z.opt).size!==z.opt.length)throw Error()
+  z.opt=z.opt.map(id=>q.options.find(o=>o.id===id))
+  if(z.opt.some(o=>!o))throw Error()
+ }
+ return {...g,name,session:v.session,revision:v.revision}
+}
 function syncPocket(){
  if(!player||!s)return
- const u=player,game=s
+ const u=player
+ if(u.conflict)return
+ const cloud=Number.isInteger(u.revision)
  const data={items:s.collection.slice(),progress:s.i,attempts:s.deck.filter(z=>z.answers).map(z=>[z.id,z.answers,z.answeredAt||0,z.tries||null,!!z.corrected])}
- const stamp=JSON.stringify(data)
+ const stamp=cloud?pack(s):JSON.stringify(data)
  if(stamp===u.last)return
  u.last=stamp
- u.queue=(u.queue||Promise.resolve()).then(async()=>{
- if(player!==u)return
- const result=await requestSchool('sync',data)
- if(player===u&&game===s&&result.items.some(k=>!s.collection.includes(k))){
- s.collection=[...new Set([...s.collection,...result.items])];save()
- }
- }).catch(()=>{u.last=null;if(player===u)toast('校內同步暫停，已保留本機進度')})
+ if(cloud)data.checkpoint=JSON.parse(stamp)
+ u.pending=data
+ cloudStatus(u,cloud?'正在同步，請稍候…':'僅存本機，等待雲端功能啟用')
+ if(u.saving)return
+ u.saving=true
+ u.queue=(async()=>{
+  try{
+   while(u.pending){
+    const batch=u.pending
+    u.pending=null
+    if(cloud)batch.revision=u.revision
+    const result=await islandCall('sync',{c:u.c,n:u.n,session:u.session,...batch})
+    if(result.conflict){
+     u.conflict=true
+     cloudStatus(u,'另一台裝置已更新進度，請重新報到。')
+     if(player===u)toast(u.status)
+     return
+    }
+    if(cloud){
+     if(result.revision!==u.revision+1)throw Error()
+     u.revision=result.revision
+     if(player===u&&s){
+      s.revision=u.revision
+      try{localStorage.setItem(key,JSON.stringify(s))}catch{}
+     }
+    }
+    if(player===u&&s&&result.items.some(k=>!s.collection.includes(k))){
+     s.collection=[...new Set([...s.collection,...result.items])];save()
+    }
+   }
+   if(cloud)cloudStatus(u,'✓ 已同步至雲端，可以換裝置')
+  }catch{
+   u.last=null
+   cloudStatus(u,'雲端同步失敗，請連網後再按暫停重試。')
+   if(player===u)toast(u.status)
+  }finally{u.saving=false}
+ })()
 }
-window.addEventListener('online',()=>{if(player){player.last=null;syncPocket()}})
+window.addEventListener('online',()=>{if(player)syncPocket()})
+
