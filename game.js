@@ -220,7 +220,7 @@ function phase(p){if(p==='quiz'&&!s.started)s.started=Date.now();if(p==='quiz'&&
 function nav(){return '<nav><span>🌱 '+escapeText(s.name.slice(0,10))+'　'+s.i+'/25　★ '+s.score+' 分　❤️ '+s.heart+'</span>'+row(btn('收藏 '+s.collection.length,'book()')+tools()+btn('Ⅱ 暫停','pause()'))+'</nav>'}
 function pause(){if(busy)return;const saved=save();pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p id="saveState">' + (player?player.status||'等待同步':saved?'✓ 進度只存本機':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
 function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection)')))}
-function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。讀完詳解至少兩秒，再進入任務。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。額外加玩花一心，限兩爪。收藏不影響成績。</p>'+go('知道了','closePop()'))}
+function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。讀完詳解至少兩秒，再進入任務。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。用完機台券後，可在顯示「用 1 心加玩」時花 1 顆愛心加玩，有兩次下爪機會。愛心用完仍可通關。</p>'+go('知道了','closePop()'))}
 function collect(k){
  if(s.collection.includes(k))return
  s.collection.push(k)
@@ -237,7 +237,13 @@ function render(){save();clearInterval(tm);let p=s.phase
 if(p==='letter')return show(17,hot(54,64,39,21,"phase('route')",'打開地圖','pulse'))
 if(p==='route')return show(18,hot(30,81,40,18,"phase('brief')",'接下任務','pulse'))
 if(p==='brief')return briefing()
-if(p==='guide')return show(19,hot(56,81,34,17,"phase('trial')",'試答看看','pulse'))
+if(p==='guide')return show(19,shade+card(
+ '<section class="story"><h1>守護員怎麼玩？</h1>'+
+ '<div class="steps">點亮起的地點　→　答對題目　→　動手完成任務</div>'+
+ '<p>每關要先答對，才能解鎖種植、救援等操作。遇到難題，可以看線索再試。</p>'+
+ '<p><strong>❤️ 愛心可以加玩夾娃娃機</strong><br>每次挑戰有 3 顆愛心。用完機台券後，畫面出現「用 1 心加玩」時，就能花 1 顆愛心多玩一次。</p>'+
+ '<p>愛心用完，仍可繼續答題、完成任務並通關。有機台券也可以照常玩。</p></section>'+
+ go('試答看看', "phase('trial')"), 'width:72%;max-height:92%;overflow:auto'))
 if(p==='trial')return quiz(true)
 if(p==='quiz')return quiz(false)
 if(p==='task')return mission()
@@ -263,7 +269,7 @@ window.toggle=i=>{let id=options[i].id;if(!multi)z.sel=[id];else if(z.sel.includ
 window.helpMe=()=>{if(!s.hint||z.first!==undefined)return;fx('hint');s.hint=0;save();quiz(false);pop(face(0)+'<h2>奧利的線索</h2><p>'+escapeText(q.hint)+'</p>'+go('回去作答','closePop()'))}
 function errorSheet(){
  const guide=z.misses>=3
- if(!guide)return '<h2>再想一想！</h2><p>'+escapeText(test?'看看包裝上哪些字能告訴你果汁是用什麼做的。':q.hint||'再讀一次題目，找出關鍵字。')+'</p>'+go('再試一次','afterRead()')+'<p id="timer"></p>'
+ if(!guide)return '<h2>再想一想！</h2>'+(test?'':'<p>答對後就能解鎖這關的任務。</p>')+'<p>'+escapeText(test?'看看包裝上哪些字能告訴你果汁是用什麼做的。':q.hint||'再讀一次題目，找出關鍵字。')+'</p>'+go('再試一次','afterRead()')+'<p id="timer"></p>'
  const rows=options.map((o,j)=>reviewLine(o,j,q.correctOptionIds,z.sel)).join('')
  const answers=options.filter(o=>q.correctOptionIds.includes(o.id)).map(o=>escapeText(o.text)).join('、')
  const label=test?'試答練習，不扣分也不扣心':'第 '+(s.i+1)+' 題　◆　一起訂正　｜　剩餘愛心 '+s.heart
