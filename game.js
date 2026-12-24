@@ -258,27 +258,34 @@ show(51,nav()+surf+t+'<div style="position:absolute;bottom:13%;left:25%">'+btn('
 function quiz(test){let z=test?{sel:trial}:s.deck[s.i],q=test?{type:'multiple',prompt:'想查清果汁的原料和來源，該看哪兩項？',options:['原料表','包裝顏色','原料產地'].map((text,id)=>({text,id})),correctOptionIds:[0,2],explanation:'原料表列出材料，原料產地說明來源。包裝顏色無法證明這兩件事。'}:Q[z.id],multi=q.type==='multiple',options=z.opt||q.options
 if(!test&&!z.shown){z.shown=true;save()}
 let title=test?'試答・不計分，不扣心':'第 '+(s.i+1)+' 題　'+tasks[s.i].title
-show(s.i>=17?58:s.i>=10?55:51,'<div style="position:absolute;inset:0;background:linear-gradient(90deg,#06323b22,#024954cc)"></div>'+actor(s.i%2*2)+nav()+'<div class="card quiz '+q.id+'"><small>'+title+'　｜　'+(multi?(q.id==='q39'?'複選 3 項':q.id==='q38'||test?'複選 2 項':'複選 '+q.correctOptionIds.length+' 項'):'單選 1 項')+'</small><div class="scroll"><strong>'+escapeText(q.prompt)+'</strong>'+(z.misses>=3?'<div class="advice guide">奧利提示　請選有金星的選項，再按確認送出。</div>':'')+options.map((a,i)=>btn((z.misses>=3&&q.correctOptionIds.includes(a.id)?'⭐ ':'')+'ABCDEFG'[i]+'　'+escapeText(a.text),'toggle('+i+')','choice '+(z.misses>=3&&q.correctOptionIds.includes(a.id)?'guided ':'')+(z.sel.includes(a.id)?'on':''))).join('')+'</div>'+row((test?btn('操作手冊','manual()'):btn('求救 ×'+s.hint,'helpMe()','',z.first!==undefined||!s.hint?'disabled':''))+'已選 '+z.sel.length+' 項'+go('確認送出','submitQ()'))+'</div>'+stats())
+show(s.i>=17?58:s.i>=10?55:51,'<div style="position:absolute;inset:0;background:linear-gradient(90deg,#06323b22,#024954cc)"></div>'+actor(s.i%2*2)+nav()+'<div class="card quiz '+q.id+'"><small>'+title+'　｜　'+(multi?(q.id==='q39'?'複選 3 項':q.id==='q38'||test?'複選 2 項':'複選 '+q.correctOptionIds.length+' 項'):'單選 1 項')+'</small><div class="scroll"><strong>'+escapeText(q.prompt)+'</strong>'+(z.misses>=3?'<div class="advice guide">看看每個選項的內容，再選出正確答案。</div>':'')+options.map((a,i)=>btn('ABCDEFG'[i]+'　'+escapeText(a.text),'toggle('+i+')','choice '+(z.sel.includes(a.id)?'on':''))).join('')+'</div>'+row((test?btn('操作手冊','manual()'):btn('求救 ×'+s.hint,'helpMe()','',z.first!==undefined||!s.hint?'disabled':''))+'已選 '+z.sel.length+' 項'+go('確認送出','submitQ()'))+'</div>'+stats())
 window.toggle=i=>{let id=options[i].id;if(!multi)z.sel=[id];else if(z.sel.includes(id))z.sel.splice(z.sel.indexOf(id),1);else z.sel.push(id);let y=$('.scroll').scrollTop;quiz(test);$('.scroll').scrollTop=y;save()}
 window.helpMe=()=>{if(!s.hint||z.first!==undefined)return;fx('hint');s.hint=0;save();quiz(false);pop(face(0)+'<h2>奧利的線索</h2><p>'+escapeText(q.hint)+'</p>'+go('回去作答','closePop()'))}
 function errorSheet(){
  const guide=z.misses>=3
  if(!guide)return '<h2>再想一想！</h2><p>'+escapeText(test?'看看包裝上哪些字能告訴你果汁是用什麼做的。':q.hint||'再讀一次題目，找出關鍵字。')+'</p>'+go('再試一次','afterRead()')+'<p id="timer"></p>'
  const rows=options.map((o,j)=>reviewLine(o,j,q.correctOptionIds,z.sel)).join('')
- const letters=options.map((o,j)=>q.correctOptionIds.includes(o.id)?'ABCDEＦG'[j]:'').filter(Boolean).join('、')
+ const answers=options.filter(o=>q.correctOptionIds.includes(o.id)).map(o=>escapeText(o.text)).join('、')
  const label=test?'試答練習，不扣分也不扣心':'第 '+(s.i+1)+' 題　◆　一起訂正　｜　剩餘愛心 '+s.heart
- const tip=test?'回去看看哪些資料能說明果汁是用什麼做的。':guide?'奧利提示　請選 '+letters+'　◆　'+(z.misses===3?'愛心 −'+(z.lost??0)+'，扣 '+z.cost+' 分，剩 '+s.score+' 分（最低 0 分）':'本題已提示，不再扣分'):'回去訂正時，記得取消選錯的答案，再補上漏選的答案。'
+ const tip='正確答案　'+answers+'<br>回去訂正時，請依照選項內容重新選擇。<br>'+(z.misses===3?'愛心 −'+(z.lost??0)+'，扣 '+z.cost+' 分，剩 '+s.score+' 分（最低 0 分）':'本題已提示，不再扣分')
  return '<section class="revision mistakes"><h2>'+label+'</h2><div class="advice '+(guide?'guide':'')+'">'+tip+'</div><div class="reading"><strong>'+escapeText(q.prompt)+'</strong>'+rows+'<blockquote><b>想一想</b>　'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</blockquote></div>'+row(go('回去訂正','afterRead()'))+'<p role="alert" id="timer"></p></section>'
 }
 function feedback(ok){pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small><p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
 let notice
 window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&!test){
- if(z.misses<3){
-  z.originalOrder??=options.map(o=>o.id)
-  let next=shuffle(options)
-  if(next.every((o,j)=>o.id===options[j].id))next.push(next.shift())
-  z.opt=next
+ z.originalOrder??=options.map(o=>o.id)
+ const next=shuffle(options)
+ if(z.misses>=3){
+  const isCorrect=o=>q.correctOptionIds.includes(o.id)
+  // Move at least one correct answer to a different letter during correction.
+  const firstChanged=next.findIndex((o,j)=>isCorrect(o)!==isCorrect(options[j]))
+  if(firstChanged<0){
+   const other=next.findIndex(o=>isCorrect(o)!==isCorrect(next[0]))
+   if(other>0)[next[0],next[other]]=[next[other],next[0]]
+  }
  }
+ if(next.every((o,j)=>o.id===options[j].id))next.push(next.shift())
+ z.opt=next
  z.sel=[]
 }phase(ok?(test?'map':'task'):test?'trial':'quiz')}}
 window.submitQ=()=>{if(dlg.open)return;if(q.id==='q39'&&z.sel.length!==3)return toast('請選出三項');if(q.id==='q38'&&z.sel.length!==2)return toast('這一題請選兩項');if(!z.sel.length)return toast('請先選答案');let ok=z.sel.length===q.correctOptionIds.length&&z.sel.every(id=>q.correctOptionIds.includes(id))
