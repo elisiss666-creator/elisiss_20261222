@@ -55,6 +55,10 @@ function cloudStatus(u,text){
 function pack(game){
  const {session,name,revision,...copy}=game
  copy.deck=game.deck.map(z=>({...z,opt:z.opt.map(o=>o.id)}))
+ if(game.retryGate){
+  const question=game.retryGate.question
+  copy.retryGate={...game.retryGate,question:{...question,opt:question.opt.map(o=>o.id)}}
+ }
  return JSON.stringify(copy)
 }
 function unpack(v,name){
@@ -67,7 +71,7 @@ function unpack(v,name){
  validate(g)
  if(!g.collection.every(i=>Number.isInteger(i)&&i>=0&&i<22)||!g.stats.every(Number.isFinite))throw Error()
  if(!Number.isInteger(g.i)||g.i<0||g.i>25||g.deck.length!==25||!Array.isArray(g.stats)||!Array.isArray(g.collection))throw Error()
- for(const z of g.deck){
+ for(const z of [...g.deck,...(g.retryGate?[g.retryGate.question]:[])]){
   const q=Q[z.id]
   if(!q||!Array.isArray(z.sel)||z.opt.length!==q.options.length||new Set(z.opt).size!==z.opt.length)throw Error()
   z.opt=z.opt.map(id=>q.options.find(o=>o.id===id))

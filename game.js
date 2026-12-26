@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s),main=$('main'),view=$('article'),dlg=$('dialog'),tasks=bank.tasks,Q=Object.fromEntries(bank.questions.map(q=>[q.id,q]))
 const pets=['奧利','阿材的貓','阿水'],toys=['奧利玩偶','布偶貓玩偶','補給船玩偶','雪貂玩偶'],icons=[[13,34.6,59.4,11.5],[13,49.8,59,11.5],[13,66.45,59.3,11.65],[4,34,57,11],[4,49,59,11],[4,64,59,11],[24,9,80,14],[27,50,40,18]]
+let trialOrder;
 let s,key,page=1,sound=true,audio,busy=false,until=0,tm,trial=[],pos=50,held=false,drag=-1
 const pic=n=>'assets/'+n+'.png',bg=n=>'url('+pic(n)+')',escapeText=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function sprite(n,k,c=''){return '<span class="sprite '+c+'" style="background-image:'+bg(n)+';background-position:'+(k%2*100)+'% '+(k>1?100:0)+'%"></span>'}
@@ -220,7 +221,7 @@ function phase(p){if(p==='quiz'&&!s.started)s.started=Date.now();if(p==='quiz'&&
 function nav(){return '<nav><span>🌱 '+escapeText(s.name.slice(0,10))+'　'+s.i+'/25　★ '+s.score+' 分　❤️ '+s.heart+'</span>'+row(btn('收藏 '+s.collection.length,'book()')+tools()+btn('Ⅱ 暫停','pause()'))+'</nav>'}
 function pause(){if(busy)return;pausePlayTime();const saved=save();pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p id="saveState">' + (player?player.status||'等待同步':saved?'✓ 進度只存本機':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
 function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection)')))}
-function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。在新情境的應用題第一次答對，就能進入任務。應用題答錯，先訂正，再換一題。重試不扣分或愛心。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。用完機台券後，可在顯示「用 1 心加玩」時花 1 顆愛心加玩，有兩次下爪機會。愛心用完仍可通關。</p>'+go('知道了','closePop()'))}
+function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。答錯後，先訂正並完成同概念應用題，再答一道正式新題。正式新題第一次答對才解鎖任務。補充練習不扣分或愛心。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。用完機台券後，可在顯示「用 1 心加玩」時花 1 顆愛心加玩，有兩次下爪機會。愛心用完仍可通關。</p>'+go('知道了','closePop()'))}
 function collect(k){
  if(s.collection.includes(k))return
  s.collection.push(k)
@@ -240,7 +241,7 @@ if(p==='brief')return briefing()
 if(p==='guide')return show(19,shade+card(
  '<section class="story"><h1>守護員怎麼玩？</h1>'+
  '<div class="steps">點亮起的地點　→　答對題目　→　動手完成任務</div>'+
- '<p>每關要先答對，才能解鎖種植、救援等操作。遇到難題，可以看線索再試。完成訂正後，要在應用題的新情境第一次答對，才能開啟任務。</p>'+
+ '<p>每關要先答對，才能解鎖種植、救援等操作。遇到難題，可以看線索再試。答錯時先訂正，再做應用題。完成後，正式新題第一次答對才解鎖任務。</p>'+
  '<p><strong>❤️ 愛心可以加玩夾娃娃機</strong><br>每次挑戰有 3 顆愛心。用完機台券後，畫面出現「用 1 心加玩」時，就能花 1 顆愛心多玩一次。</p>'+
  '<p>愛心用完，仍可繼續答題、完成任務並通關。有機台券也可以照常玩。</p></section>'+
  go('試答看看', "phase('trial')"), 'width:72%;max-height:92%;overflow:auto'))
@@ -262,24 +263,27 @@ window.visit=i=>{if(i===spot)return phase('quiz');pop('<h2>'+pins[i][0]+'</h2><p
 let surf=[[4,54],[14,70],[92,60],[76,72],[67,16],[95,16],[35,87],[81,63]].map(([x,y],i)=>'<b class="surf" style="left:'+x+'%;top:'+y+'%;animation-delay:-'+i*.39+'s">✦</b>').join('')
 show(51,nav()+surf+t+'<div style="position:absolute;bottom:13%;left:25%">'+btn('故事與玩法','storyAgain()')+'</div>'+actor(s.i%2*2)+'<div class="missionBar"><div><small>第一章　・　'+pins[spot][0]+'　'+s.i+' / 10</small>第 '+(s.i+1)+' 關　'+tasks[s.i].title+'</div>'+go('📍 進入任務',"phase('quiz')")+'</div>'+stats()+(s.pet!=null?'<div class="float" style="position:absolute;right:5%;top:53%">'+face(s.pet)+'</div>':''))
 }
-function quiz(test){let z=test?{sel:trial}:s.deck[s.i],q=test?{type:'multiple',prompt:'想查清果汁的原料和來源，該看哪兩項？',options:['原料表','包裝顏色','原料產地'].map((text,id)=>({text,id})),correctOptionIds:[0,2],explanation:'原料表列出材料，原料產地說明來源。包裝顏色無法證明這兩件事。'}:Q[z.id],multi=q.type==='multiple',options=z.opt||q.options
+function quiz(test){let z=test?{sel:trial}:currentChallenge(),practice=!test&&z!==s.deck[s.i],q=test?{type:'multiple',prompt:'想查清果汁的原料和來源，該看哪兩項？',options:['原料表','包裝顏色','原料產地'].map((text,id)=>({text,id})),correctOptionIds:[0,2],explanation:'原料表列出材料，原料產地說明來源。包裝顏色無法證明這兩件事。'}:Q[z.id],multi=q.type==='multiple',options=z.opt||(test&&trialOrder?trialOrder.map(id=>q.options.find(o=>o.id===id)):q.options)
 if(!test&&!z.shown){z.shown=true;save()}
-let title=test?'試答・不計分，不扣心':'第 '+(s.i+1)+' 題　'+tasks[s.i].title
-show(s.i>=17?58:s.i>=10?55:51,'<div style="position:absolute;inset:0;background:linear-gradient(90deg,#06323b22,#024954cc)"></div>'+actor(s.i%2*2)+nav()+'<div class="card quiz '+q.id+'"><small>'+title+'　｜　'+(multi?(q.id==='q39'?'複選 3 項':q.id==='q38'||test?'複選 2 項':'複選 '+q.correctOptionIds.length+' 項'):'單選 1 項')+'</small><div class="scroll"><strong>'+escapeText(q.prompt)+'</strong>'+(z.misses>=3?'<div class="advice guide">看看每個選項的內容，再選出正確答案。</div>':'')+options.map((a,i)=>btn('ABCDEFG'[i]+'　'+escapeText(a.text),'toggle('+i+')','choice '+(z.sel.includes(a.id)?'on':''))).join('')+'</div>'+row((test?btn('操作手冊','manual()'):btn('求救 ×'+s.hint,'helpMe()','',z.first!==undefined||!s.hint?'disabled':''))+'已選 '+z.sel.length+' 項'+go('確認送出','submitQ()'))+'</div>'+stats())
+let title=test?'試答・不計分，不扣心':practice?'第 '+(s.i+1)+' 關　◆　新題第一次答對才解鎖':'第 '+(s.i+1)+' 題　'+tasks[s.i].title
+show(s.i>=17?58:s.i>=10?55:51,'<div style="position:absolute;inset:0;background:linear-gradient(90deg,#06323b22,#024954cc)"></div>'+actor(s.i%2*2)+nav()+'<div class="card quiz '+q.id+'"><small>'+title+'　｜　'+(multi?(q.id==='q39'?'複選 3 項':q.id==='q38'||test?'複選 2 項':'複選 '+q.correctOptionIds.length+' 項'):'單選 1 項')+'</small><div class="scroll"><strong>'+escapeText(q.prompt)+'</strong>'+(z.misses>=3?'<div class="advice guide">看看每個選項的內容，再選出正確答案。</div>':'')+options.map((a,i)=>btn('ABCDEFG'[i]+'　'+escapeText(a.text),'toggle('+i+')','choice '+(z.sel.includes(a.id)?'on':''))).join('')+'</div>'+row((test?btn('操作手冊','manual()'):btn('求救 ×'+s.hint,'helpMe()','',practice||z.first!==undefined||!s.hint?'disabled':''))+'已選 '+z.sel.length+' 項'+go('確認送出','submitQ()'))+'</div>'+stats())
 window.toggle=i=>{let id=options[i].id;if(!multi)z.sel=[id];else if(z.sel.includes(id))z.sel.splice(z.sel.indexOf(id),1);else z.sel.push(id);let y=$('.scroll').scrollTop;quiz(test);$('.scroll').scrollTop=y;save()}
-window.helpMe=()=>{if(!s.hint||z.first!==undefined)return;fx('hint');s.hint=0;save();quiz(false);pop(face(0)+'<h2>奧利的線索</h2><p>'+escapeText(q.hint)+'</p>'+go('回去作答','closePop()'))}
+window.helpMe=()=>{if(practice||!s.hint||z.first!==undefined)return;fx('hint');s.hint=0;save();quiz(false);pop(face(0)+'<h2>奧利的線索</h2><p>'+escapeText(q.hint)+'</p>'+go('回去作答','closePop()'))}
 function errorSheet(){
  const guide=z.misses>=3
- if(!guide)return '<h2>再想一想！</h2>'+(test?'':'<p>答對後就能解鎖這關的任務。</p>')+'<p>'+escapeText(test?'看看包裝上哪些字能告訴你果汁是用什麼做的。':q.hint||'再讀一次題目，找出關鍵字。')+'</p>'+go('再試一次','afterRead()')+'<p id="timer"></p>'
+ if(!guide)return '<h2>再想一想！</h2>'+(test?'':'<p>先訂正這一題，再挑戰同概念的應用題。</p>')+'<p>'+escapeText(test?'看看包裝上哪些字能告訴你果汁是用什麼做的。':q.hint||'再讀一次題目，找出關鍵字。')+'</p>'+go('再試一次','afterRead()')+'<p id="timer"></p>'
  const rows=options.map((o,j)=>reviewLine(o,j,q.correctOptionIds,z.sel)).join('')
  const answers=options.filter(o=>q.correctOptionIds.includes(o.id)).map(o=>escapeText(o.text)).join('、')
  const label=test?'試答練習，不扣分也不扣心':'第 '+(s.i+1)+' 題　◆　一起訂正　｜　剩餘愛心 '+s.heart
- const tip='正確答案　'+answers+'<br>回去訂正時，請依照選項內容重新選擇。<br>'+(z.misses===3?'愛心 −'+(z.lost??0)+'，扣 '+z.cost+' 分，剩 '+s.score+' 分（最低 0 分）':'本題已提示，不再扣分')
+ const tip='正確答案　'+answers+'<br>回去訂正時，請依照選項內容重新選擇。<br>'+(!practice&&z.misses===3?'愛心 −'+(z.lost??0)+'，扣 '+z.cost+' 分，剩 '+s.score+' 分（最低 0 分）':'本題已提示，不再扣分')
  return '<section class="revision mistakes"><h2>'+label+'</h2><div class="advice '+(guide?'guide':'')+'">'+tip+'</div><div class="reading"><strong>'+escapeText(q.prompt)+'</strong>'+rows+'<blockquote><b>想一想</b>　'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</blockquote></div>'+row(go('回去訂正','afterRead()'))+'<p role="alert" id="timer"></p></section>'
 }
-function feedback(ok){const needsApplication=!test&&z.corrected&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>讀完詳解後，試著在應用題的新情境第一次就答對。</p>':'')+'<p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
+function feedback(ok){const needsApplication=!test&&z.first===false&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test||practice?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>先完成應用題，再挑戰一道正式新題。</p>':'')+'<p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
 let notice
-window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&!test){
+window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&test){
+ trial=[];
+ trialOrder=reshuffleChoices(options.map(o=>o.id));
+}else if(!ok){
  z.originalOrder??=options.map(o=>o.id)
  const next=shuffle(options)
  if(z.misses>=3){
@@ -301,18 +305,18 @@ window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent=
 window.submitQ=()=>{if(dlg.open)return;if(q.id==='q39'&&z.sel.length!==3)return toast('請選出三項');if(q.id==='q38'&&z.sel.length!==2)return toast('這一題請選兩項');if(!z.sel.length)return toast('請先選答案');let ok=z.sel.length===q.correctOptionIds.length&&z.sel.every(id=>q.correctOptionIds.includes(id))
 if(!test&&z.first===undefined)z.tries=[]
 if(!test&&z.tries&&z.tries.length<3)z.tries.push(z.sel.slice())
-if(!test&&ok&&z.first===false&&z.tries&&z.misses<3){z.earned=4-z.misses;s.score+=z.earned}
-if(!test&&z.first===undefined){z.answeredAt=Date.now();z.answers=z.sel.slice();z.first=ok;if(ok){s.score+=4;s.streak++;if(s.streak===10)collect(7)}else{s.streak=0}}
+if(!test&&!practice&&ok&&z.first===false&&z.tries&&z.misses<3){z.earned=4-z.misses;s.score+=z.earned}
+if(!test&&z.first===undefined){z.answeredAt=Date.now();z.answers=z.sel.slice();z.first=ok;if(!practice){if(ok){s.score+=4;s.streak++;if(s.streak===10)collect(7)}else{s.streak=0}}}
 if(!ok&&!test){
  z.misses=(z.misses||0)+1
- if(z.misses===3){z.lost=z.tries&&s.heart>0?1:0;s.heart-=z.lost;z.cost=Math.min(z.tries?3:5,s.score);s.score-=z.cost}
+ if(!practice&&z.misses===3){z.lost=z.tries&&s.heart>0?1:0;s.heart-=z.lost;z.cost=Math.min(z.tries?3:5,s.score);s.score-=z.cost}
 }
 if(ok&&!test&&z.misses>=3)z.corrected=true;
 z.feedback=ok;z.read=Date.now()+(ok||z.misses>=3?2000:0);save();feedback(ok)}
 if(z.feedback!==undefined)feedback(z.feedback)}
 dlg.oncancel=e=>{if($('#timer'))e.preventDefault()}
 
-function done(result,bonus=-1){if(s.phase!=='task')return;if(bonus>=0){s.stats[bonus]+=2;result+='　'+['資訊透明','健康把關','棲地保育','動物照護'][bonus]+' ＋2'}s.result=result;s.i++;s.work={};phase('reward');win([10,17].includes(s.i)?'finale':s.i===1?'friend':s.i===18?'magic':'pass')}
+function done(result,bonus=-1){if(s.phase!=='task')return;if(bonus>=0){s.stats[bonus]+=2;result+='　'+['資訊透明','健康把關','棲地保育','動物照護'][bonus]+' ＋2'}s.result=result;delete s.retryGate;s.i++;s.work={};phase('reward');win([10,17].includes(s.i)?'finale':s.i===1?'friend':s.i===18?'magic':'pass')}
 function mission(){let i=s.i,w=s.work,body='',title=tasks[i].title
 if(i===0)body='<p>誰要陪你守護農場？</p>'+row(pets.map((p,k)=>btn(face(k)+p,'partner('+k+')','toy mini')).join(''))
 if(i===1||i===2){let crop=i===1,choice=w.pick

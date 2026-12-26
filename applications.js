@@ -557,14 +557,48 @@ const alternateApplications={
 };
 
 
+function currentChallenge(){
+ return s.retryGate?.stage===s.i?s.retryGate.question:s.deck[s.i];
+}
+
+function reshuffleChoices(previous){
+ const order=shuffle(previous);
+ if(order.every((item,i)=>item===previous[i]))order.push(order.shift());
+ return order;
+}
+
+function nextGateQuestion(){
+ const current=currentChallenge();
+ const gate=s.retryGate?.stage===s.i?s.retryGate:
+  {stage:s.i,seen:[current.id],wrong:[],cycle:[]};
+ if(!gate.wrong.includes(current.id))gate.wrong.push(current.id);
+ const unseen=bank.questions.map(q=>q.id).filter(id=>!gate.seen.includes(id));
+ let candidates=unseen;
+ if(!candidates.length){
+  // Recycle missed questions without immediately repeating the current one.
+  candidates=gate.wrong.filter(id=>!gate.cycle.includes(id)&&id!==current.id);
+  if(!candidates.length){
+   gate.cycle=[current.id];
+   candidates=gate.wrong.filter(id=>id!==current.id);
+  }
+ }
+ const id=shuffle(candidates)[0];
+ if(unseen.length)gate.seen.push(id);
+ else gate.cycle.push(id);
+ gate.question={id,opt:shuffle(Q[id].options),sel:[]};
+ s.retryGate=gate;
+ phase('quiz');
+ toast('還在本關，新題第一次答對才解鎖。');
+}
+
 function openApplication(){
- const question=s.deck[s.i];
+ const question=currentChallenge();
  question.application??={order:shuffle([0,1,2]),selected:null,wrong:false};
  phase('application');
 }
 
 function application(){
- const original=s.deck[s.i];
+ const original=currentChallenge();
  const attempt=original.application;
  const alternate=alternateApplications[original.id];
  // Older saves have no variant or miss count. Carry forward any recorded miss.
@@ -573,9 +607,9 @@ function application(){
  const [prompt,options,correct,hint]=attempt.variant===0?applicationQuestions[original.id]:alternate;
  const context=s.i>=17?58:s.i>=10?55:51;
  const title='第 '+(s.i+1)+' 關　◆　'+(attempt.wrong?'訂正應用題':'應用題');
- let guidance='<p>想一想這個新情境。第一次答對就能開啟任務。</p>';
+ let guidance='<p>想一想這個新情境。第一次答對後，會在本關換一道正式題。</p>';
  if(attempt.moved){
-  guidance='<p class="advice" role="status"><strong>訂正完成，請挑戰新情境</strong><br>這題第一次答對才會解鎖任務。</p>';
+  guidance='<p class="advice" role="status"><strong>訂正完成，請挑戰新情境</strong><br>這題第一次答對後，會換一道正式題。</p>';
  }
  if(attempt.wrong){
   guidance='<p class="advice" role="status"><strong>任務尚未解鎖</strong><br>'+escapeText(hint)+'<br>先訂正這一題，答對後會換一道題。</p>';
@@ -608,6 +642,7 @@ function application(){
   if(attempt.selected!==correct){
    attempt.selected=null;
    attempt.wrong=true;
+   attempt.order=reshuffleChoices(attempt.order);
    attempt.moved=false;
    attempt.misses++;
    save();
@@ -617,7 +652,7 @@ function application(){
   }
   if(attempt.wrong){
    attempt.variant=1-attempt.variant;
-   attempt.order=shuffle([0,1,2]);
+   attempt.order=reshuffleChoices(attempt.order);
    attempt.selected=null;
    attempt.wrong=false;
    attempt.moved=true;
@@ -627,19 +662,29 @@ function application(){
    return;
   }
   attempt.passed=true;
-  phase('task');
+  nextGateQuestion();
   fx('correct');
-  toast('應用題答對，任務解鎖！');
  };
 }
 
 
+function returnToApplication(){
+ const attempt=currentChallenge().application;
+ if(attempt.wrong){
+  attempt.order=reshuffleChoices(attempt.order);
+  attempt.selected=null;
+  save();
+  application();
+ }
+ closePop();
+}
+
 function readApplicationSource(){
- const original=s.deck[s.i];
+ const original=currentChallenge();
  const question=Q[original.id];
  pop('<section class="revision"><h2>原題詳解</h2><div class="reading"><strong>'+escapeText(question.prompt)+'</strong>'+
   original.opt.map((o,i)=>reviewLine(o,i,question.correctOptionIds,null)).join('')+
   '<blockquote>'+escapeText(reasons[+question.id.slice(1)-1]||question.explanation)+'</blockquote></div>'+
-  go('回到應用題','closePop()')+'</section>');
+  go('回到應用題','returnToApplication()')+'</section>');
 }
 
