@@ -153,7 +153,14 @@ function fresh(name,collection=[]){
  s={name,session:player?.session,collection,history,healthHistory,wildHistory,deck:deal(history).concat(deal(healthHistory,tasks.slice(10,17)),deal(wildHistory,tasks.slice(17))),i:0,score:0,heart:3,hint:1,streak:0,stats:[0,0,0,0],phase:page===18?'brief':'letter',ticket:0,work:{}}
  trial=[];render()
 }
-function upgradeSave(){const cur=s.deck[s.i];if(s.phase==='quiz'&&cur?.first===false&&!cur.tries&&cur.misses<3&&cur.feedback!==true){cur.tries=Array(cur.misses).fill(cur.answers);s.heart=Math.min(3,s.heart+1)};for(const z of s.deck)if(['q19','q33'].includes(z.id))z.opt=z.opt.map(o=>Q[z.id].options.find(a=>a.id===o.id));
+function upgradeSave(){
+ for(const z of [...s.deck,...(s.retryGate?.question?[s.retryGate.question]:[])]){
+  if(!z.opt||!Q[z.id])continue;
+  const latest=new Map(Q[z.id].options.map(option=>[option.id,option]));
+  // Preserve the saved order while displaying the edited wording for existing saves.
+  z.opt=z.opt.map(option=>latest.get(option.id)||option);
+ }
+const cur=s.deck[s.i];if(s.phase==='quiz'&&cur?.first===false&&!cur.tries&&cur.misses<3&&cur.feedback!==true){cur.tries=Array(cur.misses).fill(cur.answers);s.heart=Math.min(3,s.heart+1)};for(const z of s.deck)if(['q19','q33'].includes(z.id))z.opt=z.opt.map(o=>Q[z.id].options.find(a=>a.id===o.id));
  if(s.deck.length===10){s.healthHistory=historyFor(null);s.deck.push(...deal(s.healthHistory,tasks.slice(10,17)))}
  if(s.deck.length===17){
   if(s.i>=13)s.stats[0]-=2

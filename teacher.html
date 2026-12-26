@@ -4,7 +4,7 @@ body{max-width:1440px}dialog{color:inherit;border:none;border-radius:20px;width:
 </style>
 <header>生命奇蹟島　／　教師專用<h1>班級學習觀察室</h1><form><input type=password required placeholder="教師密碼"><button>查看或更新統計</button><select><option value="">全部班級</option></select><span id="notice"></span></form></header>
 <main hidden><div id="summary"></div><h2>優先講解哪些題目？</h2>每人每題只計最近一次挑戰。點人數看名單，點題目看首次選項分布與詳解。<small>連錯三次就列入「需要訂正」，訂正後仍保留。尚未答完列為「嘗試中」。舊紀錄若只知道首次答錯，會列為「舊紀錄不詳」。</small><section id="questions"></section><h2>學生進度</h2>顯示最後同步的裝置進度和歷來最佳通關分數。點姓名查看每次作答，點首次答錯的題號查看題目。<section id="students"></section></main><dialog><header>作答紀錄<button onclick="this.closest(&quot;dialog&quot;).close()">關閉 ✕</button></header><div id="info"></div></dialog>
-<script src="cloud.js"></script><script src="bank.js"></script><script>
+<script src="cloud.js"></script><script src="bank.js?v=review1"></script><script>
 const $=x=>document.querySelector(x),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let rows=[]
 const table=(h,body)=>'<table><thead><tr>'+h.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'
