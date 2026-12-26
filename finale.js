@@ -11,7 +11,8 @@ function wildRender(p){
 }
 function finishWild(){
  if(s.phase!=='home')return
- s.seconds=s.started?Math.max(1,Math.ceil((Date.now()-s.started)/1000)):null;s.i=25;s.work={};s.date=new Date().toLocaleDateString('zh-TW');collect(13);phase('end');win('finale')
+ samplePlayTime();
+ s.seconds=Math.max(1,Math.ceil((s.activeMs??0)/1000));s.i=25;s.work={};s.date=new Date().toLocaleDateString('zh-TW');collect(13);phase('end');win('finale')
 }
 function titleWild(){
  const leaders=s.stats.map((x,i)=>x===Math.max(...s.stats)?i:-1).filter(i=>i>=0)

@@ -46,7 +46,7 @@ function animatedActor(k){
 }
 function honor(list,p=0){
  window.flipRank=k=>honor(list,k)
- pop('<section class="honor" style="background-image:'+bg(63)+'"><div class="rankBox"><h2>生命奇蹟島　◆　全校前 20 名</h2><div class="rankBody"><table class="ranking"><thead><tr><th>名次</th><th>班級</th><th>姓名</th><th>分數</th><th>通關時間</th><th>成就</th></tr></thead><tbody>'+list.slice(p*10,p*10+10).map((v,j)=>'<tr><td>'+(p===0&&j<3?'<b class="medal m'+j+'">'+(j+1)+'</b>':p*10+j+1)+'</td><td>'+escapeText(v.c)+'</td><td>'+escapeText(v.n)+'</td><td>'+v.score+'</td><td>'+(v.seconds?Math.floor(v.seconds/60)+'分'+String(v.seconds%60).padStart(2,'0')+'秒':'—')+'</td><td>'+escapeText(v.title)+'守護者</td></tr>').join('')+'</tbody></table>'+(list.length?'':'等待第一位守護員通關！')+'</div><small>每人取最佳成績。同分依序比未求救、高難度題答對數、通關較快，最後才抽籤。</small>'+row((list.length>10?btn(p?'前 10 名':'第 11～20 名','flipRank('+(1-p)+')'):'')+go('返回','closePop()'))+'</div></section>')
+ pop('<section class="honor" style="background-image:'+bg(63)+'"><div class="rankBox"><h2>生命奇蹟島　◆　全校前 20 名</h2><div class="rankBody"><table class="ranking"><thead><tr><th>名次</th><th>班級</th><th>姓名</th><th>分數</th><th>實際遊玩時間</th><th>成就</th></tr></thead><tbody>'+list.slice(p*10,p*10+10).map((v,j)=>'<tr><td>'+(p===0&&j<3?'<b class="medal m'+j+'">'+(j+1)+'</b>':p*10+j+1)+'</td><td>'+escapeText(v.c)+'</td><td>'+escapeText(v.n)+'</td><td>'+v.score+'</td><td>'+playTimeLabel(v.seconds)+'</td><td>'+escapeText(v.title)+'守護者</td></tr>').join('')+'</tbody></table>'+(list.length?'':'等待第一位守護員通關！')+'</div><small>每人取最佳成績。同分依序比未求救、高難度題答對數、實際遊玩時間較短，最後才抽籤。</small>'+row((list.length>10?btn(p?'前 10 名':'第 11～20 名','flipRank('+(1-p)+')'):'')+go('返回','closePop()'))+'</div></section>')
 }
 function cloudStatus(u,text){
  u.status=text

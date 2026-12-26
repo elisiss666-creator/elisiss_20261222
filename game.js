@@ -10,7 +10,8 @@ function hot(x,y,w,h,f,t,c=''){return btn('',f,'hot '+c,'aria-label="'+t+'" styl
 const row=t=>'<div class="row">'+t+'</div>',go=(t,f)=>btn(t,f,'go'),card=(t,style='')=>'<div class="card" style="'+style+'">'+t+'</div>',shade='<div class="shade"></div>'
 function show(n,t){if(n===58)main.style.setProperty('--valley',bg(58));main.style.backgroundImage=bg(n);view.innerHTML=t;decorate(n);mixMusic()}
 function pop(t){dlg.innerHTML=t;if(!dlg.open)dlg.showModal()}
-function closePop(){dlg.close()}
+function closePop(){dlg.close();resumePlayTime()}
+dlg.addEventListener('close',resumePlayTime)
 function toast(t){$('.toast')?.remove();let e=document.createElement('div');e.className='toast';e.textContent=t;main.append(e);setTimeout(()=>e.remove(),1900)}
 const levels={music:100,effects:100}
 for(const k in levels)try{
@@ -206,19 +207,18 @@ async function join(e){e.preventDefault();let c=$('#cls').value.trim(),n=$('#who
  }
  if(old&&old.name===c+' '+n&&(!player||!old.session||old.session===player.session)){s=old;s.collection=[...new Set([...s.collection,...(player?.items||[])])];s.session=player?.session;upgradeSave();trial=[];render();toast('歡迎回來！已接續上次進度')}else fresh(c+' '+n,player?.items||[])
  if(!player&&!dlg.open)pop('<h2>目前是本機練習</h2><p>雲端服務尚未連線。這次的進度和收藏會留在這台裝置，成績不會送到全校排行榜。</p>'+go('繼續練習','closePop()')+btn('返回首頁','intro()'))}
-window.addEventListener('pagehide',()=>{if(held)save()})
 function save(){
  if(!s)return
+ samplePlayTime()
  if(player&&Number.isInteger(player.revision))s.revision=player.revision
  let ok=true
  try{localStorage.setItem(key,JSON.stringify(s))}catch{ok=false;toast('本機無法儲存，請確認雲端同步狀態')}
  syncPocket()
  return ok
 }
-addEventListener('pagehide',save)
 function phase(p){if(p==='quiz'&&!s.started)s.started=Date.now();if(p==='quiz'&&s.phase==='map')fx('walk');if(p==='home')fx('grass');if(['valley','radio','letter','arcade'].includes(p))fx('menu');s.phase=p;closePop();render();if(s.newPets?.length)setTimeout(celebrate,380)}
 function nav(){return '<nav><span>🌱 '+escapeText(s.name.slice(0,10))+'　'+s.i+'/25　★ '+s.score+' 分　❤️ '+s.heart+'</span>'+row(btn('收藏 '+s.collection.length,'book()')+tools()+btn('Ⅱ 暫停','pause()'))+'</nav>'}
-function pause(){if(busy)return;const saved=save();pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p id="saveState">' + (player?player.status||'等待同步':saved?'✓ 進度只存本機':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
+function pause(){if(busy)return;pausePlayTime();const saved=save();pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p id="saveState">' + (player?player.status||'等待同步':saved?'✓ 進度只存本機':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
 function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection)')))}
 function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。在新情境的應用題第一次答對，就能進入任務。應用題答錯，先訂正，再換一題。重試不扣分或愛心。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。用完機台券後，可在顯示「用 1 心加玩」時花 1 顆愛心加玩，有兩次下爪機會。愛心用完仍可通關。</p>'+go('知道了','closePop()'))}
 function collect(k){
