@@ -272,9 +272,9 @@ show(51,nav()+surf+t+'<div style="position:absolute;bottom:13%;left:25%">'+btn('
 }
 function quiz(test){let z=test?{sel:trial}:currentChallenge(),practice=!test&&z!==s.deck[s.i],q=test?{type:'multiple',prompt:'想查清果汁的原料和來源，該看哪兩項？',options:['原料表','包裝顏色','原料產地'].map((text,id)=>({text,id})),correctOptionIds:[0,2],explanation:'原料表列出材料，原料產地說明來源。包裝顏色無法證明這兩件事。'}:Q[z.id],multi=q.type==='multiple',options=z.opt||(test&&trialOrder?trialOrder.map(id=>q.options.find(o=>o.id===id)):q.options)
 if(!test&&!z.shown){z.shown=true;save()}
-let title=test?'試答・不計分，不扣心':practice?'第 '+(s.i+1)+' 關　◆　新題第一次答對才解鎖':'第 '+(s.i+1)+' 題　'+tasks[s.i].title
+let title=test?'試答・不計分，不扣心':practice?'第 '+(s.i+1)+' 關　◆　新題第一次答對才解鎖':'第 '+(s.i+1)+' 關　◆　正式題'
 show(s.i>=17?58:s.i>=10?55:51,'<div style="position:absolute;inset:0;background:linear-gradient(90deg,#06323b22,#024954cc)"></div>'+actor(s.i%2*2)+nav()+'<div class="card quiz '+q.id+'"><small>'+title+'　｜　'+(multi?(q.id==='q39'?'複選 3 項':q.id==='q38'||test?'複選 2 項':'複選 '+q.correctOptionIds.length+' 項'):'單選 1 項')+'</small><div class="scroll"><strong>'+escapeText(q.prompt)+'</strong>'+(z.misses>=3?'<div class="advice guide">看看每個選項的內容，再選出正確答案。</div>':'')+options.map((a,i)=>btn('ABCDEFG'[i]+'　'+escapeText(a.text),'toggle('+i+')','choice '+(z.sel.includes(a.id)?'on':''))).join('')+'</div>'+row((test?btn('操作手冊','manual()'):btn('求救 ×'+s.hint,'helpMe()','',practice||z.first!==undefined||!s.hint?'disabled':''))+'已選 '+z.sel.length+' 項'+go('確認送出','submitQ()'))+'</div>'+stats())
-if(q.book)openBook(q.title,q.prompt,s.i>=17?58:s.i>=10?55:51)
+if(!test)openBook(q.book?q.title:null,q.prompt,s.i>=17?58:s.i>=10?55:51,q.id)
 window.toggle=i=>{let id=options[i].id;if(!multi)z.sel=[id];else if(z.sel.includes(id))z.sel.splice(z.sel.indexOf(id),1);else z.sel.push(id);let left=view.querySelector('.caseBody')?.scrollTop,y=$('.scroll').scrollTop;quiz(test);if(left)view.querySelector('.caseBody').scrollTop=left;$('.scroll').scrollTop=y;save()}
 window.helpMe=()=>{if(practice||!s.hint||z.first!==undefined)return;fx('hint');s.hint=0;save();quiz(false);pop(face(0)+'<h2>奧利的線索</h2><p>'+escapeText(q.hint)+'</p>'+go('回去作答','closePop()'))}
 function errorSheet(){

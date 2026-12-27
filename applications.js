@@ -178,7 +178,7 @@ function application(){
   '<div class="scroll"><strong>'+escapeText(prompt)+'</strong>'+guidance+choices+'</div>'+
   row(btn('重看原題詳解','readApplicationSource()')+
       go(attempt.wrong?'確認訂正':'確認答案','checkApplication()'))+'</div>'+stats());
- if(info)openBook(info.title,prompt,context);
+ openBook(info?.title,prompt,context,original.id+(attempt.variant?'B':'A'));
  window.selectApplication=id=>{
   attempt.selected=id;
   const left=view.querySelector('.caseBody')?.scrollTop,top=$('.scroll').scrollTop;
@@ -253,22 +253,27 @@ function bookText(text){
    while(lines[i]?.includes('｜'))html+=cells(lines[i++],'td')
    html+='</tbody></table>'
   }else{
-   let kind=line.includes('「')&&line.includes('！')?'speech':/^[①②③]|÷/.test(line)?'note':''
+   let kind=/(?:問|說|提醒)：?「|^「.*！）?」|^小宇看完後說/.test(line)?'speech':/^[①②③]|÷/.test(line)?'note':''
    html+='<div class="'+kind+'">'+escapeText(line)+'</div>'
   }
  }
  return '<div class="bookText">'+html+'</div>'
 }
-function questionText(q){return q.book?bookText(q.prompt):'<strong>'+escapeText(q.prompt)+'</strong>'}
+function questionText(q){return q.book?bookText(q.prompt):q.id?caseContent(q.id,caseParts(q.prompt)):'<strong>'+escapeText(q.prompt)+'</strong>'}
 function explainBook(q){
  return q.book?bookText(q.explanation):escapeText(reasons[+q.id.slice(1)-1]||q.explanation)
 }
-function openBook(title,prompt,scene){
+function openBook(title,prompt,scene,key){
  const card=view.querySelector('.quiz'),scroll=card.querySelector('.scroll')
- const parts=prompt.split('\n'),ask=parts.pop()
+ const revised=!!title
+ const labels={q08A:'健康中心的批號紀錄',q11B:'小羊的成長紀錄',q15B:'花店的百合',q16A:'鳳梨果園在哪裡？',q16B:'椰子果乾的旅程',q19B:'運動次數調查',q24A:'校園溫室',q24B:'地方科學展',q25B:'茶園的風險',q28B:'種蘿蔔的費用',q29A:'蝴蝶觀察日記',q29B:'校園菜園',q33A:'借用須知',q33B:'物資交接表',q38A:'梨子收支表',q38B:'農場收支表',q40A:'香菇包裝比較',q40B:'冷藏架上的水果',q44A:'讀書會簽到紀錄',q44B:'修理站簽到表'}
+ title=title||labels[key]||caseTopics[Number(key.slice(1,3))-1]
+ const parts=revised?prompt.split('\n'):caseParts(prompt),ask=parts.pop()
+ const artwork=!revised&&!caseData[key]&&parts.join('').length<100
+ const picture=artwork?'<div class="caseArt" aria-hidden="true" style="background-image:'+bg(scene)+'"></div>':''
  const left=document.createElement('section')
  left.className='caseFile'
- left.innerHTML='<div class="caseHead" style="background-image:linear-gradient(90deg,#003f42 0%,#004848d9 52%,transparent),'+bg(scene)+'"><i style="background-image:'+bg(54)+';background-position:0 '+(scene===55?0:100)+'%"></i>'+escapeText(title)+'</div><div class="caseBody" tabindex="0">'+bookText(parts.join('\n'))+'</div>'
+ left.innerHTML='<div class="caseHead" style="background-image:linear-gradient(90deg,#003f42 0%,#004848d9 52%,transparent),'+bg(scene)+'"><i style="background-image:'+bg(54)+';background-position:0 '+(scene===55?0:100)+'%"></i>'+escapeText(title)+'</div><div class="caseBody" tabindex="0">'+picture+caseContent(key,parts)+'</div>'
  card.classList.add('bookQuiz')
  card.prepend(left)
  scroll.querySelector('strong').remove()
@@ -281,3 +286,61 @@ function openBook(title,prompt,scene){
 }
 
 function showTransferReason(info){pop('<h2>答對了！</h2>'+bookText(info.explanation)+go('繼續挑戰','closePop()'))}
+const caseTopics = [
+ '作物的抵抗力','水果運送記錄','品種培育展','食品安全資料','農產品運輸',
+ '疫苗小教室','健康中心問診','接種紀錄','保冷箱運送','複製動物觀察',
+ '成長紀錄','兩項研究計畫','動物的學習經驗','田間觀察','公平比較',
+ '食品來源與加工','果園收支','兩組調查紀錄','紀錄方式','冷藏設備巡查',
+ '健康調查','保育站的家族紀錄','飼養與成長','兩則消息','族群的健康',
+ '農業科技展','缺水的農場','種植成本','田邊生態','疫苗宣導',
+ '核對交貨紀錄','社區服務時間','資料查核','個別觀察紀錄','照護站的編號',
+ '科技館展品','導覽卡','果園帳本','水果店的選擇','運送與保存',
+ '改種前的評估','觀察報告','報名名單','兩張簽到表','偏遠地區的交通',
+ '比較比例','保育計畫','飼養環境','照護紀錄','公共經費討論'
+]
+// Supplemental displays only. Retain the original words and order in the prompt.
+const caseData = {
+ q08A:'姓名｜時間｜批號\n阿文｜週一｜X12\n小芸｜週一｜Y07\n小安｜週二｜X12',
+ q15:'花卉｜擺放地點\n新花｜冷氣房\n舊花｜炎熱的騎樓',
+ q16:'進貨紀錄｜內容\n原料｜基因改造黃豆\n黃豆來源｜甲地\n豆漿製作地｜島上',
+ q17A:'項目｜比原本多\n收入｜800 元\n支出｜900 元',
+ q17B:'項目｜比去年多\n水果收入｜1,000 元\n種苗費｜700 元\n運費｜500 元',
+ q18A:'班級｜總人數｜請病假\n甲班｜20 人｜2 人\n乙班｜40 人｜4 人',
+ q18B:'社區｜調查人數｜生病人數\n甲區｜50 人｜5 人\n乙區｜100 人｜8 人',
+ q19:'組別｜填寫時間\n甲組｜每週一次\n乙組｜學期末',
+ q19B:'組別｜紀錄方式\n甲組｜每天記\n乙組｜月底回想',
+ q20A:'冰箱｜今天下午 2 到 3 點\nA｜故障\nB｜正常',
+ q37:'展區｜主題\n甲區｜耐旱作物\n乙區｜複製羊\n丙區｜流感疫苗',
+ q38:'項目｜變化\n水果收入｜多 600 元\n種苗費｜多 400 元\n包裝費｜多 100 元',
+ q38A:'項目｜變化\n梨子收入｜多 900 元\n紙箱費｜多 200 元\n種苗費｜多 400 元',
+ q38B:'項目｜變化\n農場收入｜多 1,200 元\n種苗費｜多 350 元\n運費｜多 250 元',
+ q39B:'店家｜情況\n山城店｜山路長，常收到有撞痕的梨\n河岸店｜離果園近，顧客在意味道',
+ q43:'登記情況｜學生人數\n原先登記｜150 人\n已在診所完成接種｜12 人\n新加入｜8 人',
+ q43A:'名單｜人數\n原有｜90 人\n取消｜7 人\n加入｜4 人',
+ q43B:'名單｜人數\n原有｜62 人\n改去另一站｜5 人\n新登記｜9 人',
+ q44:'簽到紀錄｜數量\n上午｜38 筆\n下午｜34 筆\n兩場都參加｜6 人',
+ q44A:'讀書會｜數量\n上午｜18 筆\n下午｜16 筆\n兩場都來｜3 人',
+ q44B:'修理站｜數量\n第一張｜22 筆\n第二張｜19 筆\n兩張都簽過｜4 位家長',
+ q47A:'鳥的家族｜數量\n甲家族｜8 隻\n乙家族｜2 隻'
+}
+function caseParts(prompt){
+ // Split only at sentence boundaries outside quotations.
+ const lines=[]
+ let start=0,quote=false
+ for(let i=0;i<prompt.length;i++){
+  const ch=prompt[i]
+  if(ch==='「')quote=true
+  if(ch==='」')quote=false
+  if(!quote&&('。？！\n'.includes(ch)||(ch==='」'&&'。？！'.includes(prompt[i-1])))){
+   const part=prompt.slice(start,i+1).trim()
+   if(part)lines.push(part)
+   start=i+1
+  }
+ }
+ if(start<prompt.length)lines.push(prompt.slice(start))
+ return lines
+}
+function caseContent(key,lines){
+ const data=caseData[key]
+ return bookText(lines.join('\n'))+(data?bookText(data):'')
+}
