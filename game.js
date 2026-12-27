@@ -274,7 +274,8 @@ function quiz(test){let z=test?{sel:trial}:currentChallenge(),practice=!test&&z!
 if(!test&&!z.shown){z.shown=true;save()}
 let title=test?'試答・不計分，不扣心':practice?'第 '+(s.i+1)+' 關　◆　新題第一次答對才解鎖':'第 '+(s.i+1)+' 題　'+tasks[s.i].title
 show(s.i>=17?58:s.i>=10?55:51,'<div style="position:absolute;inset:0;background:linear-gradient(90deg,#06323b22,#024954cc)"></div>'+actor(s.i%2*2)+nav()+'<div class="card quiz '+q.id+'"><small>'+title+'　｜　'+(multi?(q.id==='q39'?'複選 3 項':q.id==='q38'||test?'複選 2 項':'複選 '+q.correctOptionIds.length+' 項'):'單選 1 項')+'</small><div class="scroll"><strong>'+escapeText(q.prompt)+'</strong>'+(z.misses>=3?'<div class="advice guide">看看每個選項的內容，再選出正確答案。</div>':'')+options.map((a,i)=>btn('ABCDEFG'[i]+'　'+escapeText(a.text),'toggle('+i+')','choice '+(z.sel.includes(a.id)?'on':''))).join('')+'</div>'+row((test?btn('操作手冊','manual()'):btn('求救 ×'+s.hint,'helpMe()','',practice||z.first!==undefined||!s.hint?'disabled':''))+'已選 '+z.sel.length+' 項'+go('確認送出','submitQ()'))+'</div>'+stats())
-window.toggle=i=>{let id=options[i].id;if(!multi)z.sel=[id];else if(z.sel.includes(id))z.sel.splice(z.sel.indexOf(id),1);else z.sel.push(id);let y=$('.scroll').scrollTop;quiz(test);$('.scroll').scrollTop=y;save()}
+if(q.book)openBook(q.title,q.prompt,s.i>=17?58:s.i>=10?55:51)
+window.toggle=i=>{let id=options[i].id;if(!multi)z.sel=[id];else if(z.sel.includes(id))z.sel.splice(z.sel.indexOf(id),1);else z.sel.push(id);let left=view.querySelector('.caseBody')?.scrollTop,y=$('.scroll').scrollTop;quiz(test);if(left)view.querySelector('.caseBody').scrollTop=left;$('.scroll').scrollTop=y;save()}
 window.helpMe=()=>{if(practice||!s.hint||z.first!==undefined)return;fx('hint');s.hint=0;save();quiz(false);pop(face(0)+'<h2>奧利的線索</h2><p>'+escapeText(q.hint)+'</p>'+go('回去作答','closePop()'))}
 function errorSheet(){
  const guide=z.misses>=3
@@ -283,9 +284,9 @@ function errorSheet(){
  const answers=options.filter(o=>q.correctOptionIds.includes(o.id)).map(o=>escapeText(o.text)).join('、')
  const label=test?'試答練習，不扣分也不扣心':'第 '+(s.i+1)+' 題　◆　一起訂正　｜　剩餘愛心 '+s.heart
  const tip='正確答案　'+answers+'<br>回去訂正時，請依照選項內容重新選擇。<br>'+(!practice&&z.misses===3?'愛心 −'+(z.lost??0)+'，扣 '+z.cost+' 分，剩 '+s.score+' 分（最低 0 分）':'本題已提示，不再扣分')
- return '<section class="revision mistakes"><h2>'+label+'</h2><div class="advice '+(guide?'guide':'')+'">'+tip+'</div><div class="reading"><strong>'+escapeText(q.prompt)+'</strong>'+rows+'<blockquote><b>想一想</b>　'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</blockquote></div>'+row(go('回去訂正','afterRead()'))+'<p role="alert" id="timer"></p></section>'
+ return '<section class="revision mistakes"><h2>'+label+'</h2><div class="advice '+(guide?'guide':'')+'">'+tip+'</div><div class="reading">'+questionText(q)+rows+'<blockquote><b>想一想</b>　'+(test?escapeText(q.explanation):explainBook(q))+'</blockquote></div>'+row(go('回去訂正','afterRead()'))+'<p role="alert" id="timer"></p></section>'
 }
-function feedback(ok){const needsApplication=!test&&z.first===false&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test||practice?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>先完成應用題，再挑戰一道正式新題。</p>':'')+'<p>'+escapeText(test?q.explanation:reasons[+q.id.slice(1)-1]||q.explanation)+'</p>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
+function feedback(ok){const needsApplication=!test&&z.first===false&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test||practice?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>先完成應用題，再挑戰一道正式新題。</p>':'')+'<p>'+(test?escapeText(q.explanation):explainBook(q))+'</p>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
 let notice
 window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&test){
  trial=[];

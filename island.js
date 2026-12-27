@@ -103,7 +103,7 @@ function review(i=0,retry=false){
  if(retry)return btn((picked.has(o.id)?'✓ ':'')+escapeText(o.text),'redoPick('+j+')','choice '+(picked.has(o.id)?'on':''))
  return reviewLine(o,j,good,z.answers)
  }).join('')
- pop('<section class="revision"><h2>第 '+(z.k+1)+' 關　◆　'+(retry?'再練一次，選 '+good.length+' 項':'錯題回顧 '+(i+1)+' / '+wrong.length)+'</h2><div class="reading"><strong>'+escapeText(q.prompt)+'</strong>'+opts+(retry?'':'<blockquote>想一想<br>'+reasons[+q.id.slice(1)-1]+'</blockquote>')+'</div>'+row(retry?go('檢查答案','redoCheck()')+btn('看詳解','review('+i+')')+btn('返回','closePop()'):(i?btn('上一題','review('+(i-1)+')'):'')+go('再練一次','review('+i+',true)')+(i+1<wrong.length?btn('下一題','review('+(i+1)+')'):'')+btn('返回','closePop()'))+'<small id="practice">練習不扣心，也不改變分數。</small></section>')
+ pop('<section class="revision"><h2>第 '+(z.k+1)+' 關　◆　'+(retry?'再練一次，選 '+good.length+' 項':'錯題回顧 '+(i+1)+' / '+wrong.length)+'</h2><div class="reading">'+questionText(q)+opts+(retry?'':'<blockquote>想一想<br>'+explainBook(q)+'</blockquote>')+'</div>'+row(retry?go('檢查答案','redoCheck()')+btn('看詳解','review('+i+')')+btn('返回','closePop()'):(i?btn('上一題','review('+(i-1)+')'):'')+go('再練一次','review('+i+',true)')+(i+1<wrong.length?btn('下一題','review('+(i+1)+')'):'')+btn('返回','closePop()'))+'<small id="practice">練習不扣心，也不改變分數。</small></section>')
  }
  window.redoPick=j=>{const id=original[j].id;if(good.length===1)picked.clear();if(picked.has(id))picked.delete(id);else picked.add(id);draw()}
  window.redoCheck=()=>{let ok=good.length===picked.size&&good.every(id=>picked.has(id));fx(ok?'correct':'wrong');$('#practice').textContent=ok?'答對了！你已經抓到重點。':'再試一次，或點「看詳解」找線索。'}
