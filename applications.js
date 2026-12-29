@@ -168,6 +168,10 @@ function application(){
   const steps=alternate[4].map(step=>'<li>'+escapeText(step)+'</li>').join('');
   guidance+='<div class="advice"><strong>一步一步想</strong><ol style="margin:.25em 0">'+steps+'</ol></div>';
  }
+ if(attempt.wrong){
+  const steps=attempt.variant?alternate[4]:['再讀一次問題，找出它要你判斷的事。',hint]
+  guidance=coach((attempt.misses>=2?'<strong>一步一步想</strong><ol>'+steps.map(t=>'<li>'+escapeText(t)+'</li>').join('')+'</ol>':escapeText(hint))+'先訂正，再挑戰新情境。')
+ }
  const choices=attempt.order.map((id,i)=>btn(
   'ABC'[i]+'　'+escapeText(options[id]),
   'selectApplication('+id+')',
@@ -191,6 +195,7 @@ function application(){
  window.checkApplication=()=>{
   if(dlg.open||s.phase!=='application')return;
   if(attempt.selected===null)return toast('請先選一個答案');
+  recordLesson(original,attempt.variant?'B':'A',attempt.order.slice(),[attempt.selected],attempt.selected===correct)
   if(attempt.selected!==correct){
    attempt.selected=null;
    attempt.wrong=true;
@@ -236,10 +241,7 @@ function returnToApplication(){
 function readApplicationSource(){
  const original=currentChallenge();
  const question=Q[original.id];
- pop('<section class="revision"><h2>原題詳解</h2><div class="reading">'+questionText(question)+
-  original.opt.map((o,i)=>reviewLine(o,i,question.correctOptionIds,null)).join('')+
-  '<blockquote>'+explainBook(question)+'</blockquote></div>'+
-  go('回到應用題','returnToApplication()')+'</section>');
+ pop(paper('原題詳解',question.id,question.prompt,original.opt.map((o,i)=>reviewLine(o,i,question.correctOptionIds,null)).join('')+coach(explainBook(question)),go('回到應用題','returnToApplication()')))
 }
 
 function bookText(text){
@@ -275,14 +277,16 @@ function openBook(title,prompt,scene,key){
  left.className='caseFile'
  left.innerHTML='<div class="caseHead" style="background-image:linear-gradient(90deg,#003f42 0%,#004848d9 52%,transparent),'+bg(scene)+'"><i style="background-image:'+bg(54)+';background-position:0 '+(scene===55?0:100)+'%"></i>'+escapeText(title)+'</div><div class="caseBody" tabindex="0">'+picture+caseContent(key,parts)+'</div>'
  card.classList.add('bookQuiz')
- card.prepend(left)
+ card.prepend(left);
  scroll.querySelector('strong').remove()
  scroll.insertAdjacentHTML('beforebegin','<strong class="ask">'+escapeText(ask)+'</strong>')
+
  for(let button of scroll.querySelectorAll('.choice')){
   let label=button.textContent
   button.innerHTML='<b>'+label[0]+'</b><span>'+escapeText(label.slice(1).trim())+'</span>'
   button.setAttribute('aria-pressed',button.classList.contains('on'))
  }
+ scrollCue(left.querySelector('.caseBody'));scrollCue(scroll)
 }
 
 function showTransferReason(info){pop('<h2>答對了！</h2>'+bookText(info.explanation)+go('繼續挑戰','closePop()'))}

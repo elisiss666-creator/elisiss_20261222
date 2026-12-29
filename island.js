@@ -90,22 +90,74 @@ const reasons=[
 function reviewLine(o,j,good,old){
  const a=old?.includes(o.id),b=good.includes(o.id)
  const text=b?(a?'選對了':old?'漏選了':'正確答案'):a?'選錯了':old?'未勾選':'其他選項'
- return '<p class="'+(b?'yes':a?'no':'neutral')+'"><b>'+String.fromCharCode(65+j)+'　'+text+'</b>　'+escapeText(o.text)+'</p>'
+ return '<p class="'+(b?(old&&!a?'miss':'yes'):a?'no':'neutral')+'"><b>'+String.fromCharCode(65+j)+'　'+text+'</b>　'+escapeText(o.text)+'</p>'
+}
+function recordLesson(z,kind,order,chosen,ok){
+ const log=s.lessons??=[]
+ let r=log.at(-1)
+ if(!r||r.done||r.k!==s.i||r.id!==z.id||r.kind!==kind){
+  if(ok)return
+  r={k:s.i,id:z.id,kind,order,attempts:[]}
+  log.push(r)
+ }
+ r.attempts.push([...chosen])
+ r.done=ok
+}
+function coach(text){
+ return '<div class="coach"><i style="background-image:'+bg(54)+'"></i><div><b>阿材陪你想一想</b><br>'+text+'</div></div>'
+}
+function paper(title,key,prompt,right,controls,bottom=''){
+ const q=Q[key.slice(0,3)],scene=q.chapterId==='farm'?51:q.chapterId==='health'?55:58
+ const body=prompt.includes('｜')?bookText(prompt):caseContent(key,caseParts(prompt))
+ return '<section class="revision notebook mistakes"><h2>'+title+'</h2><div class="spread"><div class="leaf"><div class="reading" tabindex="0"><div class="land" style="background-image:url(assets/'+scene+'.png)"></div>'+body+'</div></div><div class="leaf"><div class="reading" tabindex="0">'+right+'</div></div></div>'+row(controls)+bottom+'</section>'
+}
+function scrollCue(el){
+ if(!el||el.dataset.cue)return
+ el.dataset.cue='1'
+ const cue=document.createElement('button')
+ cue.className='moreRead'
+ cue.textContent='↓ 下方還有內容，請向上滑動'
+ cue.onclick=()=>el.scrollBy({top:el.clientHeight*.78,behavior:'smooth'})
+ cue.hidden=true;cue.style.display='none';el.after(cue)
+ function update(){
+  const overflow=el.scrollHeight>el.clientHeight+2
+  cue.hidden=!overflow;cue.style.display=overflow?"block":"none"
+  cue.style.visibility=el.scrollTop+el.clientHeight>=el.scrollHeight-2?'hidden':'visible'
+ }
+ el.addEventListener('scroll',update,{passive:true})
+ const observer=new ResizeObserver(()=>{if(!el.isConnected)observer.disconnect();else update()})
+ observer.observe(el)
+ update()
 }
 function review(i=0,retry=false){
- const wrong=s.deck.map((z,k)=>({...z,k})).filter(z=>z.first===false&&z.k<s.i)
- if(!wrong.length)return pop('<h2>錯題回顧</h2>目前已完成的關卡都在第一次答對！<p></p>'+go('返回','closePop()'))
- const z=wrong[i],q=Q[z.id],good=q.correctOptionIds,old=z.answers||[],picked=new Set()
- const original=z.originalOrder?z.originalOrder.map(id=>z.opt.find(o=>o.id===id)):z.opt
- function draw(){
- const opts=original.map((o,j)=>{
- const a=old.includes(o.id),b=good.includes(o.id)
- if(retry)return btn((picked.has(o.id)?'✓ ':'')+escapeText(o.text),'redoPick('+j+')','choice '+(picked.has(o.id)?'on':''))
- return reviewLine(o,j,good,z.answers)
- }).join('')
- pop('<section class="revision"><h2>第 '+(z.k+1)+' 關　◆　'+(retry?'再練一次，選 '+good.length+' 項':'錯題回顧 '+(i+1)+' / '+wrong.length)+'</h2><div class="reading">'+questionText(q)+opts+(retry?'':'<blockquote>想一想<br>'+explainBook(q)+'</blockquote>')+'</div>'+row(retry?go('檢查答案','redoCheck()')+btn('看詳解','review('+i+')')+btn('返回','closePop()'):(i?btn('上一題','review('+(i-1)+')'):'')+go('再練一次','review('+i+',true)')+(i+1<wrong.length?btn('下一題','review('+(i+1)+')'):'')+btn('返回','closePop()'))+'<small id="practice">練習不扣心，也不改變分數。</small></section>')
+ const list=(s.lessons||[]).filter(r=>r.k<s.i)
+ for(const [k,z] of s.deck.entries()){
+  if(k>=s.i||z.first!==false||list.some(r=>r.k===k&&r.kind==='原題'))continue
+  list.push({id:z.id,k,kind:'原題',order:z.originalOrder||z.opt.map(o=>o.id),attempts:[z.answers||[]],legacy:true})
  }
- window.redoPick=j=>{const id=original[j].id;if(good.length===1)picked.clear();if(picked.has(id))picked.delete(id);else picked.add(id);draw()}
+ if(!list.length)return pop('<h2>錯題回顧</h2>已完成的關卡目前沒有錯題。'+row(go('返回','closePop()')))
+ const freq={}
+ for(const r of list)freq[r.id]=(freq[r.id]||0)+r.attempts.length-Number(!!r.done)
+ list.sort((a,b)=>freq[b.id]-freq[a.id]||a.k-b.k)
+ const r=list[i],q=Q[r.id],v=r.kind==='A'||r.kind==='B'?r.kind:'',app=v&&(v==='A'?applicationQuestions:alternateApplications)[r.id]
+ const good=v?[app[2]]:q.correctOptionIds,opts=r.order.map(id=>v?{id,text:app[1][id]}:q.options.find(o=>o.id===id)).filter(Boolean)
+ const picked=new Set(),why=v?bookText(app[5]?.explanation||app[3]):explainBook(q)
+ function draw(){
+  const title='第 '+(r.k+1)+' 關 ・ '+(v?'應用題 '+v:r.kind)+'　'+(retry?'再練一次，選 '+good.length+' 項':'錯題回顧 '+(i+1)+' / '+list.length)
+  const status=r.legacy?'舊存檔・首次作答':r.done?'第 '+r.attempts.length+' 次答對　✓ 已訂正':'尚未訂正'
+  const trace=r.attempts.map((a,n)=>'第 '+(n+1)+' 次　'+opts.filter(o=>a.includes(o.id)).map(o=>o.text).join('、')).map(escapeText).join('<br>')
+  const choices=opts.map((o,j)=>retry?btn(escapeText(o.text),'redoPick('+j+')','choice'):reviewLine(o,j,good,r.attempts[0])).join('')
+  const right=retry?choices:'<details><summary>'+status+' ・ 查看作答過程</summary>'+trace+'</details><small>第一次作答</small>'+choices+coach(why)
+  const controls=retry?go('檢查答案','redoCheck()')+btn('看詳解','review('+i+')'):(i?btn('上一題','review('+(i-1)+')'):'')+go('再練一次','review('+i+',true)')+(i+1<list.length?btn('下一題','review('+(i+1)+')'):'')
+  pop(paper(title,r.id+v,v?app[0]:q.prompt,right,controls+btn('返回','closePop()'),'<small id="practice" role="status">練習不扣心，也不改變分數。</small>'))
+ }
+ window.redoPick=j=>{
+  const id=opts[j].id
+  if(good.length===1)picked.clear()
+  if(picked.has(id))picked.delete(id);else picked.add(id)
+  dlg.querySelectorAll('.choice').forEach((b,n)=>b.classList.toggle('on',picked.has(opts[n].id)))
+  $('#practice').textContent='已選 '+picked.size+' 項'
+ }
  window.redoCheck=()=>{let ok=good.length===picked.size&&good.every(id=>picked.has(id));fx(ok?'correct':'wrong');$('#practice').textContent=ok?'答對了！你已經抓到重點。':'再試一次，或點「看詳解」找線索。'}
  draw()
 }
