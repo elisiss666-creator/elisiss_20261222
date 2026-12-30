@@ -10,7 +10,7 @@
 .stamp[aria-pressed=true]{outline:3px solid #00857c;outline-offset:-3px}
 .voyage{border-left:4px solid #22a79b;padding:.5em;background:#ecfaf7;margin:.4em 0}
 dialog:has(.atlas){width:90vw;max-height:94vh;background:linear-gradient(115deg,#fffcf0,#ffedbf)}
-.atlas{margin:auto;height:79vh}
+.atlas{margin:auto;height:79vh;overflow:clip}
 .atlas .leaf{position:relative}
 .atlas .reading{min-height:0;flex:1}
 .atlas nav button{min-height:42px}
