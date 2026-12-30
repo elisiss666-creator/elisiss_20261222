@@ -95,6 +95,7 @@ function reviewLine(o,j,good,old){
 function recordLesson(z,kind,order,chosen,ok){
  const log=s.lessons??=[]
  let r=log.at(-1)
+ stamp(z.id,s.i,kind,chosen,ok,r&&!r.done&&r.k===s.i&&r.id===z.id&&r.kind===kind)
  if(!r||r.done||r.k!==s.i||r.id!==z.id||r.kind!==kind){
   if(ok)return
   r={k:s.i,id:z.id,kind,order,attempts:[]}

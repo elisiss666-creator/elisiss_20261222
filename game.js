@@ -144,13 +144,13 @@ function deal(h={round:1},tasks=bank.tasks.slice(0,10)){
  search(0,0)
  return ids.map(id=>({id,opt:shuffle(Q[id].options),sel:[]}))
 }
-function fresh(name,collection=[]){
+function fresh(name,collection=[],passport={run:1,data:{}}){
  let history=historyFor(s&&{...s,deck:s.deck.slice(0,10)})
  let later=s?.deck.slice(10,17)||[]
  let healthHistory=later.some(z=>z.shown||z.first!==undefined)?historyFor({deck:later,history:s.healthHistory},tasks.slice(10,17)):s?.healthHistory||historyFor(null)
  let tail=s?.deck.slice(17)||[]
  let wildHistory=tail.some(z=>z.shown||z.first!==undefined)?historyFor({deck:tail,history:s.wildHistory},tasks.slice(17)):s?.wildHistory||historyFor(null)
- s={name,session:player?.session,collection,history,healthHistory,wildHistory,deck:deal(history).concat(deal(healthHistory,tasks.slice(10,17)),deal(wildHistory,tasks.slice(17))),i:0,score:0,heart:3,hint:1,streak:0,stats:[0,0,0,0],phase:page===18?'brief':'letter',ticket:0,work:{}}
+ s={passport,name,session:player?.session,collection,history,healthHistory,wildHistory,deck:deal(history).concat(deal(healthHistory,tasks.slice(10,17)),deal(wildHistory,tasks.slice(17))),i:0,score:0,heart:3,hint:1,streak:0,stats:[0,0,0,0],phase:page===18?'brief':'letter',ticket:0,work:{}}
  trial=[];render()
 }
 function upgradeSave(){
@@ -213,7 +213,7 @@ async function join(e){e.preventDefault();let c=$('#cls').value.trim(),n=$('#who
   if(old?.revision!==player.revision||old?.session!==player.session)old=player.remote
   delete player.remote
  }
- if(old&&old.name===c+' '+n&&(!player||!old.session||old.session===player.session)){s=old;s.collection=[...new Set([...s.collection,...(player?.items||[])])];s.session=player?.session;upgradeSave();trial=[];render();toast('歡迎回來！已接續上次進度')}else fresh(c+' '+n,player?.items||[])
+ if(old&&old.name===c+' '+n&&(!player||!old.session||old.session===player.session)){s=old;s.collection=[...new Set([...s.collection,...(player?.items||[])])];s.session=player?.session;upgradeSave();passportStart();trial=[];render();toast('歡迎回來！已接續上次進度')}else fresh(c+' '+n,player?.items||[])
  if(!player&&!dlg.open)pop('<h2>目前是本機練習</h2><p>雲端服務尚未連線。這次的進度和收藏會留在這台裝置，成績不會送到全校排行榜。</p>'+go('繼續練習','closePop()')+btn('返回首頁','intro()'))}
 function save(){
  if(!s)return
@@ -226,8 +226,8 @@ function save(){
 }
 function phase(p){if(p==='quiz'&&!s.started)s.started=Date.now();if(p==='quiz'&&s.phase==='map')fx('walk');if(p==='home')fx('grass');if(['valley','radio','letter','arcade'].includes(p))fx('menu');s.phase=p;closePop();render();if(s.newPets?.length)setTimeout(celebrate,380)}
 function nav(){return '<nav><span>🌱 '+escapeText(s.name.slice(0,10))+'　'+s.i+'/25　★ '+s.score+' 分　❤️ '+s.heart+'</span>'+row(btn('收藏 '+s.collection.length,'book()')+tools()+btn('Ⅱ 暫停','pause()'))+'</nav>'}
-function pause(){if(busy)return;pausePlayTime();const saved=save();pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p id="saveState">' + (player?player.status||'等待同步':saved?'✓ 進度只存本機':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
-function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection)')))}
+function pause(){if(busy)return;pausePlayTime();const saved=save();pop('<h1>冒險暫停</h1>'+escapeText(s.name)+'　◆　'+s.i+' / 25<p id="saveState">' + (player?player.status||'等待同步':saved?'✓ 進度只存本機':'無法存檔')+'</p>'+volumePanel()+row(go('繼續冒險','closePop()')+btn('學習護照','passport()')+btn('錯題回顧','review()')+btn('重看故事','storyAgain()')+btn('全校前20名','board()')+btn('操作手冊','manual()')+btn('切換學生','intro()')+btn('重新挑戰','restart()')))}
+function restart(){pop('<p>從第一章重玩會清除這一局的分數、進度和機台券，保留收藏和錯題學習護照。</p>'+row(btn('取消','closePop()')+go('確定重開','closePop();fresh(s.name,s.collection,{...passportStart(),run:s.passport.run+1})')))}
 function manual(){pop('<h1>守護員手冊</h1><p>第一次答對得 4 分，再試答對也能得分。遇到困難時，先看看線索，再想一想。答錯後，先訂正並完成同概念應用題，再答一道正式新題。正式新題第一次答對才解鎖任務。補充練習不扣分或愛心。</p><p>複選要選對全部。全場一次求救，可在首次送出前使用。完成任務才會前進。</p><p>會議獎勵一張保證有獎的機台券。用完機台券後，可在顯示「用 1 心加玩」時花 1 顆愛心加玩，有兩次下爪機會。愛心用完仍可通關。</p>'+go('知道了','closePop()'))}
 function collect(k){
  if(s.collection.includes(k))return
