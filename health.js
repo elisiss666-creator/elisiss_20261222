@@ -21,11 +21,23 @@ const jobs=[
  ['兩灣都希望下週有人來解答新問題，但健康中心只能派出一組人。東灣居民過不了橋，西灣居民則看不懂公告。你會先幫哪一邊？','兩案都能過關。點選方案看它會帶來什麼改變，再確認你的決定。',['派船到東灣<br>舉辦說明會','替西灣重寫公告<br>並回答居民的問題']]
 ]
 const plans=['東灣居民不用過橋，就能當面提問。西灣的公告要等到再下一週才能改。<br>健康把關 ＋5　資訊透明 ＋1','西灣居民看得懂公告，也知道去哪裡問。服務船要等到再下一週才能去東灣。<br>資訊透明 ＋4　健康把關 ＋2']
-function outcomeArt(index, description){
+function outcomeArt(index, description, extra=false){
  const x=index%2*100,y=Math.floor(index/2)*100/3
- return '<span class="outcomeArt" role="img" aria-label="'+description+'" style="background-position:'+x+'% '+y+'%"></span>'
+ return '<span class="outcomeArt'+(extra?' extraOutcome':'')+'" role="img" aria-label="'+description+'" style="background-position:'+x+'% '+y+'%"></span>'
+}
+const extraOutcomes={
+ 2:[0,'農夫在田裡查看已經結穗的玉米'],
+ 14:[1,'東灣志工從快艇接到手冊、毛巾和飲水'],
+ 18:[2,'小星光從魔法蛋裡破殼'],
+ 22:[3,'小狐狸從吊籃轉移到照護站的休息墊'],
+ 19:[4,'巡查相機拍到小狐狸站在草叢旁'],
+ 20:[5,'小豆的休息區有乾淨的水碗和新的墊料'],
+ 8:[6,'島民在公告欄查看果園的觀察紀錄'],
+ 11:[7,'東灣居民在活動中心確認說明會資訊']
 }
 function missionOutcome(){
+ const extra=extraOutcomes[s.i]
+ if(extra)return outcomeArt(extra[0],extra[1],true)
  switch(s.i){
  case 10:
   return s.vote===1?outcomeArt(1,'農夫和守護員在田邊觀察蜜蜂'):s.vote===0?outcomeArt(0,'居民在市集攤位閱讀新的食品標示'):''

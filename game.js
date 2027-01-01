@@ -333,14 +333,14 @@ window.checkPick=()=>{if(choice==null)return toast('先點一個選項');if(choi
 if(w.plant){
 let k=w.step||0
 let fx=k===2?Array.from({length:12},(_,i)=>'<b class="rain" style="left:'+(37+i*2.5)+'%;animation-delay:'+i*.05+'s">💧</b>').join(''):''
-show(51,shade+nav()+actor(k===3?3:2)+'<div class="farm"><h1>耐旱玉米　・　'+['種子','發芽','展葉','結穗'][k]+'</h1><button class="field" aria-label="照顧玉米" onclick="plant()">'+sprite(52,k,k<2?'early':k===2?'late':'corn')+fx+'</button><div class="chip">'+(k===3?go('完成試種',"done('耐旱品種仍然需要水。')"):['輕點種子，覆土播種','輕點幼苗，補充水分','輕點葉片，觀察生長'][k])+'</div></div>')}
+show(51,shade+nav()+actor(k===3?3:2)+'<div class="farm"><h1>耐旱玉米　・　'+['種子','發芽','展葉','結穗'][k]+'</h1><button class="field" aria-label="照顧玉米" onclick="plant()">'+sprite(52,k,k<2?'early':k===2?'late':'corn')+fx+'</button><div class="chip">'+(k===3?go('完成試種',"done('你播下種子、幫幼苗補水，也記下它長葉的過程。現在玉米結穗了！耐旱品種在水分較少時仍能生長，也需要水。')"):['輕點種子，覆土播種','輕點幼苗，補充水分','輕點葉片，觀察生長'][k])+'</div></div>')}
 
 window.plant=()=>{if(w.step===3)return;w.step=Math.min(3,(w.step||0)+1);if(w.step<3)fx(w.step===1?'grass':'water');render();if(w.step===3)win('magic')};return}
 if([3,6,7].includes(i)){
 let [prompt,cards,trays,answer,msg]=({
 3:['今年調查了兩塊試種田。',['甲田少了 3 處蟲害','明年是否仍有效？','乙田多收 2 籃','附近昆蟲會改變嗎？'],['觀察到的效果','需要繼續確認'],[0,1,0,1],'已把研究牌掛上觀察牆。'],
 6:['這是另一筆果園帳單。哪些是多賣的錢？哪些是多花的錢？',['水果多賣 800 元','種子多花 300 元','運費多花 100 元'],['多賣的錢','多花的錢'],[0,1,1],'多花 300 ＋ 100 ＝ 400 元。多賣 800 元，扣掉費用後多賺 400 元。'],
-7:['打開寶箱，找出可以公開的紀錄。',['每年都能豐收','本次蟲害減少','今年收成 8 籃','所有地方都適用'],['觀察紀錄','待查證的說法'],[1,0,0,1],'已將觀察紀錄公開。']})[i]
+7:['打開寶箱，找出可以公開的紀錄。',['每年都能豐收','本次蟲害減少','今年收成 8 籃','所有地方都適用'],['觀察紀錄','待查證的說法'],[1,0,0,1],'你把查得到的觀察結果貼在公告欄。島民可以看到今年的紀錄，也知道明年的收成還要繼續觀察。']})[i]
 if(!w.order)w.order=shuffle(cards.map((_,j)=>j));w.loc??={};save()
 function tile(k){return btn(cards[k],'event.stopPropagation();chooseCard('+k+')','drag '+(k===w.active?'on':''),'data-k="'+k+'"')}
 body='<small>'+prompt+'</small><p>拖曳卡片，或點卡片再點分類框</p>'+row(w.order.filter(k=>w.loc[k]==null).map(tile).join(''))+'<p></p>'+row(trays.map((t,j)=>'<div tabindex="0" role="button" data-tray="'+j+'" class="tray" onclick="place('+j+')" onkeydown="if(event.key===\'Enter\')place('+j+')">'+t+row(w.order.filter(k=>w.loc[k]===j).map(tile).join(''))+'</div>').join(''))+'<p></p>'+go('確認分類','classify()')

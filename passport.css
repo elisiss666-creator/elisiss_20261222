@@ -60,3 +60,5 @@ dialog:has(.takeaway) h1{margin:.15em auto}
 
 .rewardNote:has(.outcomeArt){display:flow-root}
 .rewardNote .outcomeArt{float:right;margin:.1em 0 .5em .8em}
+
+.outcomeArt.extraOutcome{background-image:url(assets/extraOutcomes8.webp)}
