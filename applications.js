@@ -514,7 +514,7 @@ const applicationQuestions={
   }
  ],
  "q29": [
-  "農場試種新品種的油菜。雅晴兩次都到同一塊田邊，從上午 9 點開始看 10 分鐘。\n日期｜看到的蝴蝶\n星期一｜2 隻\n星期五｜5 隻\n只看這兩次紀錄，能確定哪件事？",
+  "農場種了新品種的油菜。雅晴到田邊數蝴蝶。\n她在同一地點觀察，每次都從早上 9 點開始數。\n日期｜觀察時間｜看到的蝴蝶\n星期一｜10 分鐘｜2 隻\n星期五｜10 分鐘｜5 隻\n根據表格，雅晴能確定哪件事？",
   [
    "新品種油菜吸引了更多蝴蝶。",
    "星期五看到的蝴蝶比星期一多 3 隻。",
@@ -528,7 +528,7 @@ const applicationQuestions={
     "品種"
    ],
    "defer": false,
-   "explanation": "5 − 2 ＝ 3。只能確定星期五多看到 3 隻，中間幾天沒有紀錄。"
+   "explanation": "星期五看到 5 隻，星期一看到 2 隻。5 − 2 ＝ 3，所以星期五多看到 3 隻。\n星期二到星期四沒有紀錄，不能說每天都變多。也沒有和原來的品種比較，不能確定是新品種吸引了更多蝴蝶。"
   }
  ],
  "q30": [
@@ -2145,7 +2145,7 @@ function openBook(title,prompt,scene,key){
  const parts=prompt.split('\n'),ask=parts.pop()
  const left=document.createElement('section')
  left.className='caseFile'
- left.innerHTML='<div class="caseHead" style="background-image:linear-gradient(90deg,#003f42 0%,#004848d9 52%,transparent),'+bg(scene)+'"><i style="background-image:'+bg(54)+';background-position:0 '+(scene===55?0:100)+'%"></i>'+escapeText(title)+'</div><div class="caseBody" tabindex="0">'+wordPanel(key.length===3?Q[key]:(key.endsWith('A')?applicationQuestions:alternateApplications)[key.slice(0,3)][5])+bookText(parts.join('\n'))+'</div>'
+ left.innerHTML='<div class="caseHead" style="background-image:linear-gradient(90deg,#003f42 0%,#004848d9 52%,transparent),'+bg(scene)+'"><i style="background-image:'+bg(54)+';background-position:0 '+(scene===55?0:100)+'%"></i>'+escapeText(title)+'</div><div class="caseBody" tabindex="0">'+bookText(parts.join('\n'))+caseScene(key)+'</div>'+wordPanel(key.length===3?Q[key]:(key.endsWith('A')?applicationQuestions:alternateApplications)[key.slice(0,3)][5])
  card.classList.add('bookQuiz')
  card.prepend(left);
  scroll.querySelector('strong').remove()
@@ -2159,7 +2159,7 @@ function openBook(title,prompt,scene,key){
  scrollCue(left.querySelector('.caseBody'));scrollCue(scroll)
 }
 
-function showTransferReason(info){pop('<h2>答對了！</h2>'+wordPanel(info,true)+bookText(info.explanation)+go('繼續挑戰','closePop()'))}
+function showTransferReason(info){pop('<h2>答對了！</h2><section class="takeaway">'+wordPanel(info,true)+bookText(info.explanation)+'</section>'+go('繼續挑戰','closePop()'))}
 const caseTopics = [
  '作物的抵抗力','水果運送記錄','品種培育展','食品安全資料','農產品運輸',
  '疫苗小教室','健康中心問診','接種紀錄','保冷箱運送','複製動物觀察',
@@ -2193,3 +2193,12 @@ function caseParts(prompt){
 function caseContent(key,lines){
  return bookText(lines.join('\n'))
 }
+function sceneStrip(i){
+ return '<span aria-hidden="true" class="sceneStrip"><i style="background-position:'+i%3*50+'% '+Math.floor(i/3)*100/3+'%"></i></span>'
+}
+function caseScene(key){
+ const panels=['q29A q29B','q01 q14','q05 q39','q06 q07 q08 q31 q33 q06A q06B q07A q07B q08A q08B q31A q31B','q09 q09A q09B q20 q20A q20B','q32 q45 q32A q32B q45A q45B','q10 q13 q23 q24 q34 q11A q11B q35A','q25 q48 q10A q23A q48A q48B','q22 q34A q47B','q16','', 'q29']
+ const i=panels.findIndex(group=>group.split(' ').includes(key))
+ return i<0?'':sceneStrip(i)
+}
+

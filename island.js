@@ -144,7 +144,7 @@ function review(i=0,retry=false){
  const good=v?[app[2]]:q.correctOptionIds,opts=r.order.map(id=>v?{id,text:app[1][id]}:q.options.find(o=>o.id===id)).filter(Boolean)
  const picked=new Set(),why=v?bookText(app[5]?.explanation||app[3]):explainBook(q)
  function draw(){
-  const title='第 '+(r.k+1)+' 關 ・ '+(v?'應用題 '+v:r.kind)+'　'+(retry?'再練一次，選 '+good.length+' 項':'錯題回顧 '+(i+1)+' / '+list.length)
+  const title='第 '+(r.k+1)+' 關 ・ '+(v?'應用題 '+v:r.kind)+'　'+(retry?'再練一次 ・ '+(good.length===1?'單選題':'複選題'):'錯題回顧 '+(i+1)+' / '+list.length)
   const status=r.legacy?'舊存檔・首次作答':r.done?'第 '+r.attempts.length+' 次答對　✓ 已訂正':'尚未訂正'
   const trace=r.attempts.map((a,n)=>'第 '+(n+1)+' 次　'+opts.filter(o=>a.includes(o.id)).map(o=>o.text).join('、')).map(escapeText).join('<br>')
   const choices=opts.map((o,j)=>retry?btn(escapeText(o.text),'redoPick('+j+')','choice'):reviewLine(o,j,good,r.attempts[0])).join('')
@@ -157,7 +157,7 @@ function review(i=0,retry=false){
   if(good.length===1)picked.clear()
   if(picked.has(id))picked.delete(id);else picked.add(id)
   dlg.querySelectorAll('.choice').forEach((b,n)=>b.classList.toggle('on',picked.has(opts[n].id)))
-  $('#practice').textContent='已選 '+picked.size+' 項'
+  $('#practice').textContent='選好後，按「檢查答案」。'
  }
  window.redoCheck=()=>{let ok=good.length===picked.size&&good.every(id=>picked.has(id));fx(ok?'correct':'wrong');$('#practice').textContent=ok?'答對了！你已經抓到重點。':'再試一次，或點「看詳解」找線索。'}
  draw()

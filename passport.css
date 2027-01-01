@@ -18,3 +18,27 @@ dialog:has(.atlas){width:90vw;max-height:94vh;background:linear-gradient(115deg,
 .terms{text-align:left;color:#553808;background:#fff1c9;border:2px solid #ffc455;border-radius:14px;padding:.28em .65em;margin:.35em 0;font-size:.92em;line-height:1.45}
 .term summary{font-weight:bold;color:#764400;text-decoration:underline dotted;text-underline-offset:.19em;cursor:pointer;padding:.2em}
 .term+.term{border-top:1px solid #edc47d}
+.sceneStrip{position:relative;display:block;width:100%;aspect-ratio:2;border-radius:.8em;overflow:hidden;margin:.4em auto;box-shadow:0 2px 0 #75451530}
+.sceneStrip i{position:absolute;inset:-2%;background:url(assets/scenes.png) no-repeat;background-size:300% 400%}
+.caseBody>.sceneStrip{width:min(96%,24cqw)}
+.caseFile .caseBody{flex:1;min-height:0}
+.caseFile .terms{order:3;max-height:34%;flex:none;overflow:auto;margin:.35em .55em .55em;font-size:1.38cqw;text-align:left}
+.caseFile .term summary{min-height:1.6em}
+.meeting button .sceneStrip{float:left;width:32%;margin:.55em .5em .2em 0}
+.meeting button small{clear:both}
+.meeting p,.story p{text-wrap:pretty;margin:.35em 0}
+.meeting p strong{color:#006e69}
+.routePlan{display:flex;align-items:center;gap:1em;padding:.5em .8em;background:#dcf5ee;border-radius:1em}
+.routePlan .sceneStrip{width:34%;margin:0}
+.routePlan b{color:#00665d}
+dialog:has(.takeaway){width:min(78vw,130vh);padding:1.2cqw 2cqw}
+dialog:has(.takeaway) h1{margin:.15em auto}
+.takeaway{clear:both;text-align:left;padding:.65em .9em;border-radius:1em;background:#fffef8;margin:.55em 0;font-size:1.65cqw;line-height:1.55;max-height:44vh;overflow:auto}
+.takeaway>b{color:#06766c}
+.takeaway .bookText{display:grid;gap:.4em;font-size:inherit;line-height:inherit}
+.takeaway .bookText>*{padding:.38em .7em;border-left:.25em solid #1aa18e;background:#e4f7ee;margin:0;border-radius:.35em;text-wrap:pretty}
+.takeaway .bookText>*+*{background:#eff6ff;border-color:#609dd1}
+.takeaway .bookText>*:nth-child(3){background:#fff1d3;border-color:#df9626}
+.caseBody:has(table)>.sceneStrip{width:18cqw}
+.rewardNote{background:#e8f7ef;color:#10494b;text-align:left;border-radius:.8em;border-left:.35em solid #0a977d;padding:.65em 1em;margin:.65em auto;line-height:1.6;max-width:34em;text-wrap:pretty}
+.rewardNote b{display:block;width:fit-content;background:#fff1bd;color:#794611;padding:.1em .6em;border-radius:1em;margin-top:.4em}

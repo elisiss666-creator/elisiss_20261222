@@ -260,7 +260,7 @@ if(p==='arcade')return arcade()
 if(p==='end')return end()
 if(p==='unlock')return show(34,hot(26,81,51,18,s.streak===10?"phase('bear')":"phase('end')",'查看章末成果','pulse')+'<div class="tools chip">第二章已開放・點下方查看成果</div>')
 if(p==='bear')return show(27,hot(29,81,42,18,"phase('end');book()",'查看圖鑑','pulse'))
-if(p==='reward')return show(51,shade+actor(s.i%2*2+1)+nav()+card('<small>島嶼農場　✦　'+s.i+' / 10</small><h1>✓ '+tasks[s.i-1].title+'完成！</h1><p>'+s.result+'</p>'+go(s.i===10?'查看新航線':'回到農場',s.i===10?"phase('unlock')":"phase('map')"))+stats())
+if(p==='reward')return show(51,shade+actor(s.i%2*2+1)+nav()+card('<small>島嶼農場　✦　'+s.i+' / 10</small><h1>✓ '+tasks[s.i-1].title+'完成！</h1><div class="rewardNote">'+s.result.replace(/　?(資訊透明|健康把關|棲地保育|動物照護) *([＋+] *[0-9]+)/g,'<b>$1 $2</b>')+'</div>'+go(s.i===10?'查看新航線':'回到農場',s.i===10?"phase('unlock')":"phase('map')"))+stats())
 island()}
 function island(){
 let spot=[2,5,7,9].includes(s.i)?1:0
@@ -270,10 +270,10 @@ window.visit=i=>{if(i===spot)return phase('quiz');pop('<h2>'+pins[i][0]+'</h2><p
 let surf=[[4,54],[14,70],[92,60],[76,72],[67,16],[95,16],[35,87],[81,63]].map(([x,y],i)=>'<b class="surf" style="left:'+x+'%;top:'+y+'%;animation-delay:-'+i*.39+'s">✦</b>').join('')
 show(51,nav()+surf+t+'<div style="position:absolute;bottom:13%;left:25%">'+btn('故事與玩法','storyAgain()')+'</div>'+actor(s.i%2*2)+'<div class="missionBar"><div><small>第一章　・　'+pins[spot][0]+'　'+s.i+' / 10</small>第 '+(s.i+1)+' 關　'+tasks[s.i].title+'</div>'+go('📍 進入任務',"phase('quiz')")+'</div>'+stats()+(s.pet!=null?'<div class="float" style="position:absolute;right:5%;top:53%">'+face(s.pet)+'</div>':''))
 }
-function quiz(test){let z=test?{sel:trial}:currentChallenge(),practice=!test&&z!==s.deck[s.i],q=test?{type:'multiple',prompt:'想查清果汁的原料和來源，該看哪兩項？',options:['原料表','包裝顏色','原料產地'].map((text,id)=>({text,id})),correctOptionIds:[0,2],explanation:'原料表列出材料，原料產地說明來源。包裝顏色無法證明這兩件事。'}:Q[z.id],multi=q.type==='multiple',options=z.opt||(test&&trialOrder?trialOrder.map(id=>q.options.find(o=>o.id===id)):q.options)
+function quiz(test){let z=test?{sel:trial}:currentChallenge(),practice=!test&&z!==s.deck[s.i],q=test?{type:'multiple',prompt:'想查清果汁的原料和來源，該看哪些資料？',options:['原料表','包裝顏色','原料產地'].map((text,id)=>({text,id})),correctOptionIds:[0,2],explanation:'原料表列出材料，原料產地說明來源。包裝顏色無法證明這兩件事。'}:Q[z.id],multi=q.type==='multiple',options=z.opt||(test&&trialOrder?trialOrder.map(id=>q.options.find(o=>o.id===id)):q.options)
 if(!test&&!z.shown){z.shown=true;save()}
 let title=test?'試答・不計分，不扣心':practice?'第 '+(s.i+1)+' 關　◆　新題第一次答對才解鎖':'第 '+(s.i+1)+' 關　◆　正式題'
-show(s.i>=17?58:s.i>=10?55:51,'<div style="position:absolute;inset:0;background:linear-gradient(90deg,#06323b22,#024954cc)"></div>'+actor(s.i%2*2)+nav()+'<div class="card quiz '+q.id+'"><small>'+title+'　｜　'+(multi?(q.id==='q39'?'複選 3 項':q.id==='q38'||test?'複選 2 項':'複選 '+q.correctOptionIds.length+' 項'):'單選 1 項')+'</small><div class="scroll"><strong>'+escapeText(q.prompt)+'</strong>'+(z.misses>=3?'<div class="advice guide">看看每個選項的內容，再選出正確答案。</div>':'')+options.map((a,i)=>btn('ABCDEFG'[i]+'　'+escapeText(a.text),'toggle('+i+')','choice '+(z.sel.includes(a.id)?'on':''))).join('')+'</div>'+row((test?btn('操作手冊','manual()'):btn('求救 ×'+s.hint,'helpMe()','',practice||z.first!==undefined||!s.hint?'disabled':''))+'已選 '+z.sel.length+' 項'+go('確認送出','submitQ()'))+'</div>'+stats())
+show(s.i>=17?58:s.i>=10?55:51,'<div style="position:absolute;inset:0;background:linear-gradient(90deg,#06323b22,#024954cc)"></div>'+actor(s.i%2*2)+nav()+'<div class="card quiz '+q.id+'"><small>'+title+'　｜　'+(multi?'複選題':'單選題')+'</small><div class="scroll"><strong>'+escapeText(q.prompt)+'</strong>'+(z.misses>=3?'<div class="advice guide">看看每個選項的內容，再選出正確答案。</div>':'')+options.map((a,i)=>btn('ABCDEFG'[i]+'　'+escapeText(a.text),'toggle('+i+')','choice '+(z.sel.includes(a.id)?'on':''))).join('')+'</div>'+row((test?btn('操作手冊','manual()'):btn('求救 ×'+s.hint,'helpMe()','',practice||z.first!==undefined||!s.hint?'disabled':''))+go('確認送出','submitQ()'))+'</div>'+stats())
 if(!test)openBook(q.book?q.title:null,q.prompt,s.i>=17?58:s.i>=10?55:51,q.id)
 window.toggle=i=>{let id=options[i].id;if(!multi)z.sel=[id];else if(z.sel.includes(id))z.sel.splice(z.sel.indexOf(id),1);else z.sel.push(id);let left=view.querySelector('.caseBody')?.scrollTop,y=$('.scroll').scrollTop;quiz(test);if(left)view.querySelector('.caseBody').scrollTop=left;$('.scroll').scrollTop=y;save()}
 window.helpMe=()=>{if(practice||!s.hint||z.first!==undefined)return;fx('hint');s.hint=0;save();quiz(false);pop(face(0)+'<h2>奧利的線索</h2><p>'+escapeText(q.hint)+'</p>'+go('回去作答','closePop()'))}
@@ -284,7 +284,7 @@ function errorSheet(){
  const cost=!practice&&z.misses===3?'愛心 −'+(z.lost??0)+'　扣 '+z.cost+' 分':'不再扣分'
  return paper('第 '+(s.i+1)+' 關 ・ 一起訂正　'+cost+'　剩 '+s.score+' 分',q.id,q.prompt,rows+coach(explainBook(q)),go('我看懂了，回去訂正','afterRead()'),'<small id="timer" role="alert"></small>')
 }
-function feedback(ok){const needsApplication=!test&&z.first===false&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test||practice?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>先完成應用題，再挑戰一道正式新題。</p>':'')+'<p>'+(test?escapeText(q.explanation):explainBook(q))+'</p>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
+function feedback(ok){const needsApplication=!test&&z.first===false&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test||practice?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>先完成應用題，再挑戰一道正式新題。</p>':'')+'<section class="takeaway"><b>一起看懂這一題</b>'+(test?escapeText(q.explanation):explainBook(q))+'</section>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
 let notice
 window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&test){
  trial=[];
@@ -308,7 +308,7 @@ window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent=
  if(ok&&needsApplication)return openApplication()
  phase(ok?(test?'map':'task'):test?'trial':'quiz')
  }}
-window.submitQ=()=>{if(dlg.open)return;if(q.id==='q39'&&z.sel.length!==3)return toast('請選出三項');if(q.id==='q38'&&z.sel.length!==2)return toast('這一題請選兩項');if(!z.sel.length)return toast('請先選答案');let ok=z.sel.length===q.correctOptionIds.length&&z.sel.every(id=>q.correctOptionIds.includes(id))
+window.submitQ=()=>{if(dlg.open)return;if(!z.sel.length)return toast('請先選答案');let ok=z.sel.length===q.correctOptionIds.length&&z.sel.every(id=>q.correctOptionIds.includes(id))
 if(!test)recordLesson(z,practice?'挑戰題':'原題',options.map(o=>o.id),z.sel,ok)
 if(!test&&z.first===undefined)z.tries=[]
 if(!test&&z.tries&&z.tries.length<3)z.tries.push(z.sel.slice())
@@ -354,7 +354,7 @@ window.mark=k=>{w.mark=w.mark.includes(k)?w.mark.filter(v=>v!==k):w.mark.concat(
 window.match=()=>solution.length===w.mark.length&&solution.every(k=>w.mark.includes(k))?done(field?'已標記田邊植物和昆蟲。':'同為 4 天，才方便比較溫度的影響。',field?2:-1):toast(field?'找出植物和昆蟲。':'只改變溫度，天數要一樣。')}
 if(i===5)body='<p>翻開檔案，挑出能用來討論食品安全的證據。</p>'+row(['廣告海報','評估報告','銷售排行'].map((t,k)=>btn('📂 '+t,'filePick('+k+')',w.doc===k?'on':'')).join(''))+'<h2>'+(['「好吃又安心！」','列出評估方法、結果與限制','本月最熱賣商品'][w.doc]||'請點選檔案')+'</h2>'+go('提交這份資料','fileCheck()')
 window.filePick=k=>{w.doc=k;render()};window.fileCheck=()=>w.doc===1?done('評估方法和結果可以供人查核。',0):toast('找出能看見評估過程的資料。')
-if(i===9)body='<section class="meeting"><p>市集明天要重新開張，阿材請你代表守護隊投票。</p><p>島民想知道食物從哪裡來，農夫也想知道新作物會不會影響蜜蜂。<br>今天的人手只夠先做一件事，你會先幫誰？</p>'+row(['<b>先幫島民看懂標示</b>查清豆漿的原料和產地，<br>把資料寫在攤位的牌子上。<small>資訊透明 +4　健康把關 +2</small>','<b>先去田邊觀察蜜蜂</b>記下試種前後的蜜蜂數量，<br>把觀察結果貼在公告欄。<small>棲地保育 +4　資訊透明 +2</small>'].map((t,k)=>btn(t,'vote('+k+')',w.vote===k?'on':'','aria-pressed="'+(w.vote===k)+'"')).join(''))+'<p class="foot">'+(w.vote==null?'兩案都能過關。加的是島嶼指標，不影響答題分數。':w.vote?'你決定先觀察蜜蜂，之後再補標示。':'你決定先補標示，之後再觀察蜜蜂。')+'</p></section>'+go('確認決策','decide()')
+if(i===9)body='<section class="meeting"><p>市集明天就要開張了！今天的人手只夠做一件事。</p><p>島民想知道豆漿的原料從哪裡來。農夫想知道新作物會不會影響蜜蜂。</p><p><strong>請代表守護隊投票。你想先幫誰？</strong></p>'+row(['<b>先幫島民看懂標示</b>查清豆漿的原料和產地，<br>把資料寫在攤位的牌子上。<small>資訊透明 +4　健康把關 +2</small>','<b>先去田邊觀察蜜蜂</b>記下試種前後的蜜蜂數量，<br>把觀察結果貼在公告欄。<small>棲地保育 +4　資訊透明 +2</small>'].map((t,k)=>btn(sceneStrip(k?11:9)+t,'vote('+k+')',w.vote===k?'on':'','aria-pressed="'+(w.vote===k)+'"')).join(''))+'<p class="foot">'+(w.vote==null?'兩案都能過關。加的是島嶼指標，不影響答題分數。':w.vote?'你決定先觀察蜜蜂，之後再補標示。':'你決定先補標示，之後再觀察蜜蜂。')+'</p></section>'+go('確認決策','decide()')
 window.vote=k=>{w.vote=k;render()};window.decide=()=>{if(w.vote==null)return toast('請先選擇方案');s.vote=w.vote;s.stats[0]+=s.vote?2:4;s.stats[s.vote?2:1]+=s.vote?4:2;s.ticket=1;if(s.streak===10)collect(7);done((s.vote?'先觀察蜜蜂・棲地保育 +4、資訊透明 +2':'先補食品標示・資訊透明 +4、健康把關 +2')+'<br>🎟 獲得機台券 1 張！')}
 show(i===7?31:51,shade+nav()+card('<h1>'+title+'</h1>'+body,'width:78%')+stats())
 }

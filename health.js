@@ -1,7 +1,7 @@
 const marine=['海豚玩偶','海龜玩偶','海豹玩偶','企鵝玩偶']
 function prizeName(k){if(k>=18)return forestPrizes[k-18];return k>=8?marine[k-8]:toys[k-3]}
 function healthStory(replay=false){
- const letter='<section class="story"><small>第二章　◆　健康中心與碼頭</small><h1>海灣另一頭的呼叫</h1><p>農場會議剛結束，阿材正要去'+(s.vote?'田邊觀察蜜蜂':'市集補上食品標示')+'，對講機突然響了。</p><blockquote>「這裡是東灣！橋斷了，大家過不了河。有人說明天的說明會取消了，是真的嗎？」</blockquote><p>奧利展開地圖。東灣的居民和照顧黑足雪貂的救援隊，都在等健康中心送去物資和最新消息。</p><p>請先查清楚公告和貨單，再開快艇送物資。最後，你要替島民決定下週先提供哪一種服務。</p></section>'
+ const letter='<section class="story bay"><small>第二章　◆　健康中心與碼頭</small><h1>海灣另一頭的呼叫</h1><p>農場會議剛結束，阿材正要去'+(s.vote?'田邊觀察蜜蜂':'市集補上食品標示')+'，對講機突然響了。</p><blockquote>「這裡是東灣！橋斷了，大家過不了河。有人說明天的說明會取消了，是真的嗎？」</blockquote><p>東灣居民和照顧黑足雪貂的救援隊，都在等消息和物資。</p><div class="routePlan">'+sceneStrip(10)+'<div><b>你的任務</b><br>① 查公告，確認說明會是否照常。<br>② 對照貨單，開快艇送物資。<br>③ 決定下週優先提供的服務。</div></div><p></p></section>'
  if(replay)return pop(letter+go('回到冒險','closePop()'))
  show(55,shade+actor(2)+nav()+card(letter+go('前往碼頭 ▶',"phase('map')"),'width:72%;left:61%')+stats())
 }
@@ -25,7 +25,7 @@ function healthTask(){
  const w=s.work,j=s.i-10,[why,data,opts,answer]=jobs[j]
  if(w.sailing)return sea()
  w.picks??=[]
- let body='<section class="story"><small>第二章　◆　第 '+(s.i+1)+' 關</small><h2>'+tasks[s.i].title+'</h2><p>'+why+'</p><div class="record">'+data+'</div></section>'
+ let body='<section class="story bay"><small>第二章　◆　第 '+(s.i+1)+' 關</small><h2>'+tasks[s.i].title+'</h2><p>'+why+'</p><div class="record">'+data+'</div></section>'
  if(j===1||j===2){
  const boxes=j===1?['箱號 B61<br>送到東灣','箱號 B16<br>送到西灣','箱號 B16<br>送到東灣']:opts
  if(j===2)body=body.split('<div class="record">')[0]+'</section>'
@@ -79,7 +79,7 @@ function unload(){
 }
 function portResult(){
  const end=s.phase==='end'
- let body=end?'<h1>第二章完成！　'+s.score+' / 68 分</h1><p>兩章共完成 17 關。'+(s.healthVote?'西灣收到了新公告。':'東灣等到了服務船。')+'</p><section class="story"><blockquote>奧利捎來口信：「雪貂恢復精神了！可是林子裡的路被雨水沖壞了，我們得先找到安全的路，才能送牠回家。」</blockquote></section><p>第三章　◆　動物救援區已開放</p>'+row(go('前往動物救援區',"phase('valley')")+(s.ticket?go('使用機台券 ×'+s.ticket,'startGame(false)'):s.heart&&!s.extra?go('用 1 心加玩','startGame(true)'):'')+btn('查看收藏','book()')+btn('重新挑戰','restart()')+btn('稍後再玩','intro()')):'<small>健康航線　◆　'+(s.i-10)+' / 7</small><h1>✓ '+tasks[s.i-1].title+'完成！</h1><p>'+s.result+'</p>'+go(s.i===17?'查看章末成果':'回到碼頭',s.i===17?"phase('end')":"phase('map')")
+ let body=end?'<h1>第二章完成！　'+s.score+' / 68 分</h1><p>兩章共完成 17 關。'+(s.healthVote?'西灣收到了新公告。':'東灣等到了服務船。')+'</p><section class="story"><blockquote>奧利捎來口信：「雪貂恢復精神了！可是林子裡的路被雨水沖壞了，我們得先找到安全的路，才能送牠回家。」</blockquote></section><p>第三章　◆　動物救援區已開放</p>'+row(go('前往動物救援區',"phase('valley')")+(s.ticket?go('使用機台券 ×'+s.ticket,'startGame(false)'):s.heart&&!s.extra?go('用 1 心加玩','startGame(true)'):'')+btn('查看收藏','book()')+btn('重新挑戰','restart()')+btn('稍後再玩','intro()')):'<small>健康航線　◆　'+(s.i-10)+' / 7</small><h1>✓ '+tasks[s.i-1].title+'完成！</h1><div class="rewardNote">'+s.result.replace(/　?(資訊透明|健康把關|棲地保育|動物照護) *([＋+] *[0-9]+)/g,'<b>$1 $2</b>')+'</div>'+go(s.i===17?'查看章末成果':'回到碼頭',s.i===17?"phase('end')":"phase('map')")
  show(55,shade+actor(3)+nav()+card(body,'width:71%;left:61%')+stats())
 }
 
