@@ -260,7 +260,7 @@ if(p==='arcade')return arcade()
 if(p==='end')return end()
 if(p==='unlock')return show(34,hot(26,81,51,18,s.streak===10?"phase('bear')":"phase('end')",'查看章末成果','pulse')+'<div class="tools chip">第二章已開放・點下方查看成果</div>')
 if(p==='bear')return show(27,hot(29,81,42,18,"phase('end');book()",'查看圖鑑','pulse'))
-if(p==='reward')return show(51,shade+actor(s.i%2*2+1)+nav()+card('<small>島嶼農場　✦　'+s.i+' / 10</small><h1>✓ '+tasks[s.i-1].title+'完成！</h1><div class="rewardNote">'+s.result.replace(/　?(資訊透明|健康把關|棲地保育|動物照護) *([＋+] *[0-9]+)/g,'<b>$1 $2</b>')+'</div>'+go(s.i===10?'查看新航線':'回到農場',s.i===10?"phase('unlock')":"phase('map')"))+stats())
+if(p==='reward')return show(51,shade+actor(s.i%2*2+1)+nav()+card('<small>島嶼農場　✦　'+s.i+' / 10</small><h1>✓ '+tasks[s.i-1].title+'完成！</h1><div class="rewardNote">'+missionOutcome()+s.result.replace(/　?(資訊透明|健康把關|棲地保育|動物照護) *([＋+] *[0-9]+)/g,'<b>$1 $2</b>')+'</div>'+go(s.i===10?'查看新航線':'回到農場',s.i===10?"phase('unlock')":"phase('map')"))+stats())
 island()}
 function island(){
 let spot=[2,5,7,9].includes(s.i)?1:0

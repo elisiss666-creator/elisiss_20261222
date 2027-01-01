@@ -47,3 +47,16 @@ dialog:has(.takeaway) h1{margin:.15em auto}
 .caseBody:has(table)>.sceneStrip.questionArt{width:16cqw}
 .questionArt img{display:block;width:100%;height:100%;object-fit:contain}
 .artNote{display:block;text-align:center;font-size:.82em;color:#416467}
+
+.missionArt{display:block;float:left;width:16cqw;aspect-ratio:2;background:url(assets/mission12.png) no-repeat;background-size:300% 400%;border-radius:.55em;margin:0 .75em .15em 0;box-shadow:0 2px 3px #68411933}
+.story p:has(.missionArt){display:flow-root}
+.portChoices button:has(.missionArt){border-radius:1em;line-height:1.35}
+.portChoices button .missionArt{width:12cqw;margin:0 .35em 0 0}
+
+
+.outcomeArt{display:block;width:25cqw;aspect-ratio:3;background:url(assets/outcomes8.webp) no-repeat;background-size:200% 400%;border-radius:.7em;box-shadow:0 2px 5px #68411930;margin:0 auto .65em}
+.homeOutcome:has(.outcomeArt){display:flow-root}
+.homeOutcome .outcomeArt{float:left;width:22cqw;margin:0 .8em 0 0}
+
+.rewardNote:has(.outcomeArt){display:flow-root}
+.rewardNote .outcomeArt{float:right;margin:.1em 0 .5em .8em}

@@ -1,7 +1,7 @@
 const wild=k=>sprite(59,k,'wild')
 const trails=['孵化所','觀察草地','照護站','草地步道','救援平台','照護站','保育區會議','野放觀察站']
 function valleyStory(replay=false){
- const t='<section class="story"><small>第三章　◆　動物救援區</small><h1>那雙黑腳掌，還記得回家的路嗎？</h1><p>補給船靠岸後，奧利帶你走進照護站。黑足雪貂「小豆」探出頭，鼻尖貼著窗，望向山谷那頭的草地。</p><blockquote>「牠以前住在那片草地。大雨沖走了草叢，還留下好多碎木。現在送牠回去，牠能找到藏身的地方嗎？」</blockquote><p>先學會替每隻動物做紀錄，再去拍照、修復草地。等救援隊確認小豆和牠的家都準備好了，就能打開運輸箱。</p></section>'
+ const t='<section class="story"><small>第三章　◆　動物救援區</small><h1>那雙黑腳掌，還記得回家的路嗎？</h1><p>'+missionArt(10)+'補給船靠岸後，奧利帶你走進照護站。黑足雪貂「小豆」探出頭，鼻尖貼著窗，望向山谷那頭的草地。</p><blockquote>「牠以前住在那片草地。大雨沖走了草叢，還留下好多碎木。現在送牠回去，牠能找到藏身的地方嗎？」</blockquote><p>先學會替每隻動物做紀錄，再去拍照、修復草地。等救援隊確認小豆和牠的家都準備好了，就能打開運輸箱。</p></section>'
  if(replay)return pop(t+go('回到冒險','closePop()'))
  show(58,shade+actor(2)+nav()+card(t+go('走進山谷',"phase('map')"),'left:61%;width:72%')+stats())
 }
@@ -11,7 +11,7 @@ function valley(){
  show(58,nav()+pins+actor(0)+'<div class="meadow">'+(s.i>20?wild(3)+wild(3):'')+(s.i>21?wild(1):'')+'</div><div style="position:absolute;bottom:12%;left:24%">'+btn('重看故事','valleyStory(true)')+'</div><div class="missionBar"><div><small>第三章　◆　'+trails[j]+'　'+j+' / 8</small>第 '+(s.i+1)+' 關　'+tasks[s.i].title+'</div>'+go('進入任務',"phase('quiz')")+'</div>'+stats())
 }
 function fieldCard(text,body){
- show(58,shade+nav()+card('<section class="story"><small>第 '+(s.i+1)+' 關　◆　'+tasks[s.i].title+'</small><p>'+text+'</p></section>'+body,'width:80%')+stats())
+ show(58,shade+nav()+card('<section class="story"><small>第 '+(s.i+1)+' 關　◆　'+tasks[s.i].title+'</small><p>'+(s.i===24?missionArt(11):'')+text+'</p></section>'+body,'width:80%')+stats())
 }
 function evidence(text,items,answer,label){
  let w=s.work
@@ -46,7 +46,7 @@ function wildTask(){
  if(!w.ready)return careWild(true)
  return evidence('交班前請選兩張符合日誌的卡。早班記下 F07 小豆吃完早餐，下午救援隊把 R02 小狐狸送進安靜的休息區。',['F07　早上吃完早餐','R02　已經回到野外','R02　在休息區','F07　早上沒有進食'],[0,2],'交給夜班同伴')
  case 23:
- return fieldCard('小豆回家的路已經修好。下個月只夠先做一件事。要讓更多動物有地方躲藏，還是先檢查複製研究會不會讓動物受苦？兩案都會繼續照顧小豆。','<div class="portChoices">'+['再修一段草地步道<br>補上草叢，觀察動物是否回來<br>棲地保育 ＋6','先替研究中的動物訂保護規則<br>訂出誰負責照顧、何時要暫停<br>動物照護 ＋6'].map((t,k)=>btn(t,'s.work.vote='+k+';render()',w.vote===k?'on':'')).join('')+'</div>'+go('確認決策','voteWild()'))
+ return fieldCard('小豆回家的路已經修好。下個月只夠先做一件事。要讓更多動物有地方躲藏，還是先檢查複製研究會不會讓動物受苦？兩案都會繼續照顧小豆。','<div class="portChoices">'+['再修一段草地步道<br>補上草叢，觀察動物是否回來<br>棲地保育 ＋6','先替研究中的動物訂保護規則<br>訂出誰負責照顧、何時要暫停<br>動物照護 ＋6'].map((t,k)=>btn(missionArt(k+2)+t,'s.work.vote='+k+';render()',w.vote===k?'on':'')).join('')+'</div>'+go('確認決策','voteWild()'))
  case 24:return evidence('救援隊已確認小豆能回草地。請選三張卡交給隊長，分別寫下親眼看到的事、做過的事，以及放回後還需要追蹤的問題。',['拍到狐狸在草地上','所有動物都已回家','清走碎木，補回草叢','小豆會再使用這些洞口嗎？','以後不會再有暴雨'],[0,2,3],'交出報告，陪小豆回家')
  }
 }

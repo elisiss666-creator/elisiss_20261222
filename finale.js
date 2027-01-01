@@ -4,9 +4,9 @@ function wildRender(p){
  if(p==='task')return wildTask()
  if(p==='release'||p==='home'){
  const home=p==='home'
- return show(58,nav()+'<div class="returning '+(home?'home':'')+'">'+wild(0)+'</div>'+card(home?'<h2>小豆回家了！</h2><p>小豆鑽過你種下的草叢，在洞口停了一下，抖抖鬍鬚，消失在草地裡。隔天清晨，觀察相機拍到了牠熟悉的黑腳掌。救援隊會繼續追蹤牠的生活。</p>'+go('完成守護計畫','finishWild()'):'<h2>最後一步，讓小豆自己走出來</h2><p>隊長檢查過小豆的狀況和草地上的洞口。請打開運輸箱，退到遠處，安靜等牠出發。</p>'+go('打開運輸箱',"phase('home')"),'top:74%;width:77%;font-size:1.55cqw'))
+ return show(58,nav()+'<div class="returning '+(home?'home':'')+'">'+wild(0)+'</div>'+card(home?'<h2>小豆回家了！</h2><p class="homeOutcome">'+outcomeArt(7,'小豆自己走出運輸箱，回到草地')+'小豆鑽過你種下的草叢，在洞口停了一下，抖抖鬍鬚，消失在草地裡。隔天清晨，觀察相機拍到了牠熟悉的黑腳掌。救援隊會繼續追蹤牠的生活。</p>'+go('完成守護計畫','finishWild()'):'<h2>最後一步，讓小豆自己走出來</h2><p>隊長檢查過小豆的狀況和草地上的洞口。請打開運輸箱，退到遠處，安靜等牠出發。</p>'+go('打開運輸箱',"phase('home')"),(home?'top:66%':'top:74%')+';width:77%;font-size:1.55cqw'))
  }
- if(p==='reward')return show(58,shade+actor(3)+nav()+card('<small>第三章　◆　'+(s.i-17)+' / 8</small><h2>'+tasks[s.i-1].title+'完成！</h2><div class="rewardNote">'+s.result.replace(/　?(資訊透明|健康把關|棲地保育|動物照護) *([＋+] *[0-9]+)/g,'<b>$1 $2</b>')+'</div>'+go('回到山谷',"phase('map')"))+stats())
+ if(p==='reward')return show(58,shade+actor(3)+nav()+card('<small>第三章　◆　'+(s.i-17)+' / 8</small><h2>'+tasks[s.i-1].title+'完成！</h2><div class="rewardNote">'+missionOutcome()+s.result.replace(/　?(資訊透明|健康把關|棲地保育|動物照護) *([＋+] *[0-9]+)/g,'<b>$1 $2</b>')+'</div>'+go('回到山谷',"phase('map')"))+stats())
  if(p==='end')return wildEnd()
 }
 function finishWild(){
