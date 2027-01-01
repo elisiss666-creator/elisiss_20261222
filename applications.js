@@ -2197,8 +2197,7 @@ function sceneStrip(i){
  return '<span aria-hidden="true" class="sceneStrip"><i style="background-position:'+i%3*50+'% '+Math.floor(i/3)*100/3+'%"></i></span>'
 }
 function caseScene(key){
- const panels=['q29A q29B','q01 q14','q05 q39','q06 q07 q08 q31 q33 q06A q06B q07A q07B q08A q08B q31A q31B','q09 q09A q09B q20 q20A q20B','q32 q45 q32A q32B q45A q45B','q10 q13 q23 q24 q34 q11A q11B q35A','q25 q48 q10A q23A q48A q48B','q22 q34A q47B','q16','', 'q29']
- const i=panels.findIndex(group=>group.split(' ').includes(key))
- return i<0?'':sceneStrip(i)
+ if(!/^q(0[1-9]|[1-4][0-9]|50)[AB]?$/.test(key))return ''
+ const note=/^q(22|29|34|35|47|48|49)/.test(key)?'<small class="artNote">情境示意，數量以題目為準。</small>':''
+ return '<span class="sceneStrip questionArt"><img src="assets/story150/'+key+'.webp" alt=""></span>'+note
 }
-

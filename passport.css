@@ -42,3 +42,8 @@ dialog:has(.takeaway) h1{margin:.15em auto}
 .caseBody:has(table)>.sceneStrip{width:18cqw}
 .rewardNote{background:#e8f7ef;color:#10494b;text-align:left;border-radius:.8em;border-left:.35em solid #0a977d;padding:.65em 1em;margin:.65em auto;line-height:1.6;max-width:34em;text-wrap:pretty}
 .rewardNote b{display:block;width:fit-content;background:#fff1bd;color:#794611;padding:.1em .6em;border-radius:1em;margin-top:.4em}
+
+.caseBody>.sceneStrip.questionArt{width:min(92%,22cqw);aspect-ratio:3/2}
+.caseBody:has(table)>.sceneStrip.questionArt{width:16cqw}
+.questionArt img{display:block;width:100%;height:100%;object-fit:contain}
+.artNote{display:block;text-align:center;font-size:.82em;color:#416467}
