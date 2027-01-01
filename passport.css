@@ -15,3 +15,6 @@ dialog:has(.atlas){width:90vw;max-height:94vh;background:linear-gradient(115deg,
 .atlas .reading{min-height:0;flex:1}
 .atlas nav button{min-height:42px}
 .atlas .reading>p{background:#dff7f3;border-radius:14px;padding:.6em 1em;margin:.1em 0 .5em}
+.terms{text-align:left;color:#553808;background:#fff1c9;border:2px solid #ffc455;border-radius:14px;padding:.28em .65em;margin:.35em 0;font-size:.92em;line-height:1.45}
+.term summary{font-weight:bold;color:#764400;text-decoration:underline dotted;text-underline-offset:.19em;cursor:pointer;padding:.2em}
+.term+.term{border-top:1px solid #edc47d}
