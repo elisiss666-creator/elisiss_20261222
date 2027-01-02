@@ -90,7 +90,10 @@ const reasons=[
 function reviewLine(o,j,good,old){
  const a=old?.includes(o.id),b=good.includes(o.id)
  const text=b?(a?'選對了':old?'漏選了':'正確答案'):a?'選錯了':old?'未勾選':'其他選項'
- return '<p class="'+(b?(old&&!a?'miss':'yes'):a?'no':'neutral')+'"><b>'+String.fromCharCode(65+j)+'　'+text+'</b>　'+escapeText(o.text)+'</p>'
+ return '<p class="answerOption '+(b?'yes':a?'no':'neutral')+'"><b>'+String.fromCharCode(65+j)+'　'+(b?'✓ ':'')+text+'</b>　'+escapeText(o.text)+'</p>'
+}
+function answeredOptions(options,correct,selected){
+ return '<div class="answeredOptions">'+options.map((option,index)=>reviewLine(option,index,correct,selected)).join('')+'</div>'
 }
 function recordLesson(z,kind,order,chosen,ok){
  const log=s.lessons??=[]

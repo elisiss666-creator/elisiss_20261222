@@ -10,7 +10,7 @@ function btn(t,f,c='',attr=''){return '<button class="'+c+'" onclick="'+f+'" '+a
 function hot(x,y,w,h,f,t,c=''){return btn('',f,'hot '+c,'aria-label="'+t+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"')}
 const row=t=>'<div class="row">'+t+'</div>',go=(t,f)=>btn(t,f,'go'),card=(t,style='')=>'<div class="card" style="'+style+'">'+t+'</div>',shade='<div class="shade"></div>'
 function show(n,t){if(n===58)main.style.setProperty('--valley',bg(58));main.style.backgroundImage=bg(n);view.innerHTML=t;decorate(n);mixMusic()}
-function pop(t){dlg.innerHTML=t;if(!dlg.open)dlg.showModal();dlg.querySelectorAll(".notebook .reading").forEach(scrollCue)}
+function pop(t){dlg.innerHTML=t;if(!dlg.open)dlg.showModal();dlg.querySelectorAll(".notebook .reading,.takeaway:has(.answeredOptions)").forEach(scrollCue)}
 function closePop(){dlg.close();resumePlayTime()}
 dlg.addEventListener('close',resumePlayTime)
 function toast(t){$('.toast')?.remove();let e=document.createElement('div');e.className='toast';e.textContent=t;main.append(e);setTimeout(()=>e.remove(),1900)}
@@ -280,11 +280,11 @@ window.helpMe=()=>{if(practice||!s.hint||z.first!==undefined)return;fx('hint');s
 function errorSheet(){
  const guide=z.misses>=3
  if(!guide)return '<h2>再想一想！</h2>'+(test?'':'<p>先訂正這一題，再挑戰同概念的應用題。</p>')+coach(escapeText(test?'看看包裝上哪些字能告訴你果汁是用什麼做的。':q.hint||'再讀一次題目，找出關鍵字。'))+go('再試一次','afterRead()')+'<p id="timer"></p>'
- const rows=options.map((o,j)=>reviewLine(o,j,q.correctOptionIds,z.sel)).join('')
+ const rows=answeredOptions(options,q.correctOptionIds,z.sel)
  const cost=!practice&&z.misses===3?'愛心 −'+(z.lost??0)+'　扣 '+z.cost+' 分':'不再扣分'
  return paper('第 '+(s.i+1)+' 關 ・ 一起訂正　'+cost+'　剩 '+s.score+' 分',q.id,q.prompt,rows+coach(explainBook(q)),go('我看懂了，回去訂正','afterRead()'),'<small id="timer" role="alert"></small>')
 }
-function feedback(ok){const needsApplication=!test&&z.first===false&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test||practice?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>先完成應用題，再挑戰一道正式新題。</p>':'')+'<section class="takeaway"><b>一起看懂這一題</b>'+(test?escapeText(q.explanation):explainBook(q))+'</section>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
+function feedback(ok){const needsApplication=!test&&z.first===false&&!z.application?.passed;pop(!ok?errorSheet():actor((s.i%2)*2+(ok?1:0))+'<h1>'+(ok?'🎉 答對了！':'再試一次！')+'</h1><small>'+(test||practice?'練習不計分':z.first?'答對 ＋4 分':z.earned?'答對 ＋'+z.earned+' 分':'訂正成功，不補分')+'</small>'+(needsApplication&&ok?'<p>先完成應用題，再挑戰一道正式新題。</p>':'')+'<section class="takeaway">'+answeredOptions(options,q.correctOptionIds,z.sel)+'<b>一起看懂這一題</b>'+(test?escapeText(q.explanation):explainBook(q))+'</section>'+go(ok?test?'前往農場':needsApplication?'挑戰應用題':'開始任務':'回去訂正','afterRead()')+'<p role="alert" id="timer"></p>');if(ok)win('correct');else fx('wrong')
 let notice
 window.afterRead=()=>{if(Date.now()<z.read){const el=$('#timer');el.textContent='請仔細閱讀';clearTimeout(notice);notice=setTimeout(()=>el.textContent='',950);return}clearInterval(tm);delete z.feedback;if(!ok&&test){
  trial=[];
