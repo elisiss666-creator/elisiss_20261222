@@ -70,3 +70,5 @@ dialog:has(.takeaway) h1{margin:.15em auto}
 .answerOption.yes{background:#d2f6e6;color:#06483c;border-inline-start:.25em solid #24a280}
 .answeredOptions .no{background:#ffe0c8;color:#82351b}
 .answeredOptions .neutral{background:#f2efe7;color:#515d61}
+
+.answerQuestion{margin:0 0 .65em;padding:.45em .7em;border-radius:.5em;background:#e4f1f1;color:#103f40;font-weight:800;overflow-wrap:anywhere}

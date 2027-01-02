@@ -2089,13 +2089,13 @@ function application(){
    attempt.moved=true;
    save();
    application();
-   showTransferReason(info,answered);
+   showTransferReason(info,answered,prompt);
    fx('correct');
    return;
   }
   attempt.passed=true;
   nextGateQuestion();
-  showTransferReason(info,answered);
+  showTransferReason(info,answered,prompt);
   fx('correct');
  };
 }
@@ -2160,9 +2160,13 @@ function openBook(title,prompt,scene,key){
  scrollCue(left.querySelector('.caseBody'));scrollCue(scroll)
 }
 
-function showTransferReason(info,answered){
+function answerQuestion(prompt){
+ const question=prompt.trim().split('\n').at(-1).trim()
+ return '<div class="answerQuestion">'+escapeText(question)+'</div>'
+}
+function showTransferReason(info,answered,prompt){
  const explanation=info?'<b>一起看懂這一題</b>'+wordPanel(info,true)+bookText(info.explanation):''
- pop('<h2>答對了！</h2><section class="takeaway">'+answered+explanation+'</section>'+go('繼續挑戰','closePop()'))
+ pop('<h2>答對了！</h2><section class="takeaway">'+answerQuestion(prompt)+answered+explanation+'</section>'+go('繼續挑戰','closePop()'))
 }
 const caseTopics = [
  '作物的抵抗力','水果運送記錄','品種培育展','食品安全資料','農產品運輸',
