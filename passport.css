@@ -66,7 +66,7 @@ dialog:has(.takeaway) h1{margin:.15em auto}
 .parchment{background-color:#fff1cd;border-radius:.55em}
 
 .answeredOptions{display:grid;gap:.35em;margin:0 0 .65em}
-.answeredOptions .answerOption{margin:0;padding:.4em .65em;border-radius:.5em;overflow-wrap:anywhere}
+.answeredOptions .answerOption,dialog:has(#timer) .takeaway .answerOption:not(#timer){margin:0;padding:.4em .65em;border-radius:.5em;overflow-wrap:anywhere}
 .answerOption.yes{background:#d2f6e6;color:#06483c;border-inline-start:.25em solid #24a280}
 .answeredOptions .no{background:#ffe0c8;color:#82351b}
 .answeredOptions .neutral{background:#f2efe7;color:#515d61}
